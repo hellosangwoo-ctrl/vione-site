@@ -38,6 +38,7 @@ button{font:inherit;color:inherit}
 .state{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:14px;font-weight:500}
 .state.ok{background:var(--ok-bg);color:var(--ok)}
 .small{margin:0;font-size:12px;color:var(--mute);line-height:1.5}
+.sbox{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .last{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--ink);border-radius:14px;text-decoration:none;color:inherit}
 .last img,.rec img,.last .noimg,.rec .noimg{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--fill);flex-shrink:0}
 .last .t,.rec .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -91,17 +92,22 @@ button{font:inherit;color:inherit}
       .then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); });
   }
 
-  var LABEL = { consent: "올려도 돼요", decline: "올리지 않을게요", withdraw: "공개 철회" };
+  var LABEL = { consent: "올려도 돼요", decline: "올리지 않을게요", withdraw: "공개 철회", search_on: "스타일 찾기에도 보여도 돼요", search_off: "스타일 찾기에서 내리기" };
   function answer(photo, action) {
     if (busy) return;
     if (action === "withdraw" && !confirm("포트폴리오에서 이 사진을 내릴까요?")) return;
+    if (action === "search_off" && !confirm("오셔요 스타일 찾기에서 이 사진을 내릴까요? 매장 포트폴리오에는 그대로 있어요.")) return;
     busy = true; $("err").hidden = true;
     fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: tok, photo: photo, action: action }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         busy = false;
         if (!x.ok || !x.j.ok) { $("err").textContent = x.j && x.j.error === "expired" ? "링크 기간이 지났어요. 매장에 말씀해 주세요." : "처리하지 못했어요. 잠시 후 다시 해 주세요."; $("err").hidden = false; return; }
-        D.photos.forEach(function (p) { if (p.id === photo) p.state = x.j.state; });
+        D.photos.forEach(function (p) {
+          if (p.id !== photo) return;
+          if (action === "search_on" || action === "search_off") p.search = !!x.j.search;
+          else { p.state = x.j.state; if (p.state !== "public") p.search = false; }
+        });
         renderPhotos();
       })
       .catch(function () { busy = false; $("err").textContent = "인터넷 연결을 확인해 주세요."; $("err").hidden = false; });
@@ -130,9 +136,26 @@ button{font:inherit;color:inherit}
         });
         b.appendChild(two);
       }
+      if (p.state === "public" && D.store.search) b.appendChild(searchBox(p));
       if (p.state === "pending") b.appendChild(el("p", "small", "고르지 않으면 올리지 않아요. 어느 쪽이든 예약에는 아무 영향이 없어요. 만 14세 미만이면 보호자와 함께 골라 주세요."));
       box.appendChild(b);
     });
+  }
+
+  // 오셔요 스타일 찾기(oseyo.app/look) 노출: 포트폴리오 공개와 따로 묻는 선택 동의
+  function searchBox(p) {
+    var w = el("div", "sbox");
+    if (p.search) {
+      w.appendChild(el("div", "state ok", "오셔요 스타일 찾기에도 보이는 중이에요."));
+    } else {
+      w.appendChild(el("p", "small", "선택: 다른 손님들이 스타일을 찾을 때 이 사진이 " + (D.store.name || "매장") +
+        " 이름과 함께 오셔요 스타일 찾기(oseyo.app/look)에도 보여요. 얼굴은 가린 그대로, 이름과 연락처는 붙이지 않아요. 언제든 여기서 끌 수 있어요."));
+      if (!D.live) return w;
+    }
+    var btn = el("button", "btn sec", LABEL[p.search ? "search_off" : "search_on"]); btn.type = "button";
+    btn.addEventListener("click", function () { answer(p.id, p.search ? "search_off" : "search_on"); });
+    w.appendChild(btn);
+    return w;
   }
 
   function renderNext() {

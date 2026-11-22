@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="format-detection" content="telephone=no">
+<title>스타일 찾기 — 오셔요</title>
+<meta name="description" content="원하는 네일, 속눈썹, 헤어 스타일 사진을 고르면 그 시술을 한 매장에 바로 예약할 수 있어요.">
+<link rel="canonical" href="https://oseyo.app/look/">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#F3F4F6;--card:#fff;--ink:#17191C;--sub:#4A5059;--mute:#6B727C;--line:#E6E8EB;--fill:#EEF0F2;--accent:#C4481A;--accent-ink:#9E3913}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink)}
+body{font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%;line-height:1.5}
+main{max-width:640px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1D5FD1;outline-offset:2px}
+.head{padding:24px 20px 8px}
+.head h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.head p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.bar{display:flex;gap:8px;padding:8px 20px}
+.bar input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:15px;background:#fff}
+.bar select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:#fff;font-size:14px;max-width:40%}
+.row{display:flex;gap:6px;overflow-x:auto;padding:4px 20px 8px}
+.row button{flex-shrink:0;min-height:36px;padding:0 12px;border-radius:8px;border:0;background:var(--fill);font-size:13px;font-weight:500;cursor:pointer}
+.row button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.row.tags button{background:#fff;border:1px solid var(--line)}
+.row.tags button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.count{padding:4px 20px 0;font-size:13px;color:var(--mute)}
+.note{margin:8px 20px 0;padding:12px 14px;border-radius:12px;background:var(--fill);font-size:13px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;padding:12px 20px 16px;border-top:1px solid var(--line);margin-top:8px}
+@media (min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;gap:4px;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.card .ph{aspect-ratio:4/5;border-radius:12px;background:var(--fill);overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .nm{font-size:14px;font-weight:600}
+.card .mt{font-size:12px;color:var(--sub)}
+.more{margin:0 20px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer;width:100%}
+.btn.sec{background:var(--fill);color:var(--ink)}
+.empty{padding:40px 24px;text-align:center;color:var(--mute);font-size:14px}
+.foot{margin-top:auto;padding:14px 20px 28px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);line-height:1.55}
+.foot a{color:var(--accent-ink)}
+dialog{border:0;padding:0;border-radius:20px 20px 0 0;max-width:640px;width:100%;margin:auto auto 0;max-height:92dvh}
+dialog::backdrop{background:rgba(23,25,28,.45)}
+.dlg img{width:100%;max-height:60dvh;object-fit:contain;background:#111;display:block}
+.dlg .in{padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.dlg h2{margin:0;font-size:20px}
+.dlg .mt{color:var(--sub);font-size:14px}
+.dlg .tg{display:flex;flex-wrap:wrap;gap:6px}
+.dlg .tg span{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--fill)}
+.dlg .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:22px;border:0;background:rgba(23,25,28,.6);color:#fff;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>스타일 찾기</h1>
+    <p>마음에 드는 사진을 고르면 그 시술을 한 매장에 바로 예약할 수 있어요.</p>
+  </div>
+  <form class="bar" id="form" role="search">
+    <input id="q" type="search" maxlength="20" placeholder="예: 프렌치, 내추럴" aria-label="스타일 검색어" enterkeyhint="search">
+    <select id="area" aria-label="지역"><option value="">전체 지역</option></select>
+  </form>
+  <div class="row" id="cats" role="group" aria-label="업종"></div>
+  <div class="row tags" id="tags" role="group" aria-label="스타일 태그"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <p class="note" id="sparse" hidden>오셔요 매장들이 손님 동의를 받은 사진을 하나씩 올리고 있어요. 아직은 사진이 많지 않아요.</p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>조건에 맞는 사진이 없어요. 태그를 하나 빼 보세요.</p>
+  <div class="more" id="moreBox" hidden><button class="btn sec" id="more" type="button">더 보기</button></div>
+  <p class="foot">손님이 "오셔요 스타일 찾기에도 보여도 돼요"에 따로 동의한 사진만 보여요. 얼굴은 가렸고, 이름이나 연락처는 붙이지 않아요. 사진 속 본인이라면 받은 문자 링크에서 바로 내리거나 매장에 말씀해 주세요. <a href="https://hellosangwoo-ctrl.github.io/vione-legal/privacy-policy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p>
+</main>
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dlg" style="position:relative">
+    <button class="x" id="dClose" type="button" aria-label="닫기">×</button>
+    <img id="dImg" alt="">
+    <div class="in">
+      <h2 id="dName"></h2>
+      <div class="mt" id="dMeta"></div>
+      <div class="tg" id="dTags"></div>
+      <a class="btn" id="dGo"></a>
+    </div>
+  </div>
+</dialog>
+<script src="/look/style-core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var L = window.StyleCore;
+  var SUPABASE_URL = "https://awnumaschuictuclucmt.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_JPdIb72UcP7lZfmOtFXflg_GFMh_0tT"; // 공개용 키. 이 페이지가 부르는 것은 public_style_search 하나
+  var $ = function (id) { return document.getElementById(id); };
+  var S = L.parseQuery(location.href), items = [], total = 0, facets = null, seq = 0;
+
+  function rpc(args) {
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/public_style_search", {
+      method: "POST", headers: { apikey: SUPABASE_KEY, authorization: "Bearer " + SUPABASE_KEY, "content-type": "application/json" },
+      body: JSON.stringify(args)
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  function chip(box, label, pressed, onClick) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(pressed)); b.addEventListener("click", onClick); box.appendChild(b);
+  }
+
+  function filters() {
+    var cs = $("cats"); cs.innerHTML = "";
+    var cats = (facets && facets.categories) || [];
+    cs.hidden = cats.length < 2 && !S.cat;
+    chip(cs, "전체", !S.cat, function () { S.cat = ""; S.area = ""; S.tags = []; load(); });
+    cats.forEach(function (c) { chip(cs, c, S.cat === c, function () { S.cat = c; S.area = ""; S.tags = []; load(); }); });
+
+    var sel = $("area"), areas = (facets && facets.areas) || [];
+    if (S.area && areas.indexOf(S.area) < 0) areas = [S.area].concat(areas);
+    sel.innerHTML = ""; var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "전체 지역"; sel.appendChild(o0);
+    areas.forEach(function (a) { var o = document.createElement("option"); o.value = a; o.textContent = a; sel.appendChild(o); });
+    sel.value = S.area || "";
+
+    var ts = $("tags"); ts.innerHTML = "";
+    var tags = S.tags.slice();
+    ((facets && facets.tags) || []).forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); });
+    ts.hidden = tags.length === 0;
+    tags.slice(0, 20).forEach(function (t) {
+      chip(ts, t, S.tags.indexOf(t) >= 0, function () { S.tags = L.toggleTag(S.tags, t); load(); });
+    });
+  }
+
+  function card(it) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "card";
+    var ph = document.createElement("div"); ph.className = "ph";
+    var im = document.createElement("img"); im.loading = "lazy"; im.alt = it.service_name || "시술 사진";
+    im.src = L.publicUrl(SUPABASE_URL, it.public_path); ph.appendChild(im);
+    var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.service_name || "시술";
+    var mt = document.createElement("span"); mt.className = "mt";
+    mt.textContent = [it.store && it.store.name, it.store && it.store.area].filter(Boolean).join(", ");
+    b.appendChild(ph); b.appendChild(nm); b.appendChild(mt);
+    b.addEventListener("click", function () { open(it); });
+    return b;
+  }
+
+  function draw() {
+    var g = $("grid"); g.innerHTML = "";
+    items.forEach(function (it) { g.appendChild(card(it)); });
+    $("count").textContent = total ? "사진 " + total.toLocaleString("ko-KR") + "장" : "";
+    $("empty").hidden = total > 0;
+    $("sparse").hidden = !L.sparse(total) || (S.tags.length || S.q || S.area || S.cat) ? true : false;
+    $("moreBox").hidden = items.length >= total;
+  }
+
+  function load(append) {
+    var my = ++seq;
+    if (!append) {
+      $("q").value = S.q;
+      history.replaceState(null, "", location.pathname + L.toQuery(S));
+    }
+    rpc(L.rpcArgs(S, append ? items.length : 0)).then(function (d) {
+      if (my !== seq) return;
+      if (!d || !d.ok) { items = []; total = 0; draw(); return; }
+      facets = d.facets; total = d.total || 0;
+      items = append ? items.concat(d.items || []) : (d.items || []);
+      filters(); draw();
+    }).catch(function () {
+      if (my !== seq) return;
+      $("count").textContent = "사진을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
+    });
+  }
+
+  function open(it) {
+    var st = it.store || {};
+    $("dImg").src = L.publicUrl(SUPABASE_URL, it.public_path); $("dImg").alt = it.service_name || "시술 사진";
+    $("dName").textContent = it.service_name || "시술";
+    $("dMeta").textContent = [st.name, st.area, L.fmtWon(it.price_from)].filter(Boolean).join(", ");
+    var tg = $("dTags"); tg.innerHTML = "";
+    (it.tags || []).filter(function (t) { return /^[cdlm]:/.test(t); }).forEach(function (t) {
+      var s = document.createElement("span"); s.textContent = L.tagLabel(t); tg.appendChild(s);
+    });
+    var href = L.itemHref(it), go = $("dGo");
+    go.hidden = !href;
+    if (href) { go.href = href; go.textContent = href.indexOf("/b/") === 0 ? "이 스타일로 " + st.name + "에 예약" : st.name + " 사진 더 보기"; }
+    $("dlg").showModal();
+  }
+
+  $("dClose").addEventListener("click", function () { $("dlg").close(); });
+  $("dlg").addEventListener("click", function (e) { if (e.target === $("dlg")) $("dlg").close(); });
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault(); S.q = L.parseQuery(location.origin + "/look/?q=" + encodeURIComponent($("q").value)).q; load();
+  });
+  $("area").addEventListener("change", function () { S.area = this.value; load(); });
+  $("more").addEventListener("click", function () { load(true); });
+  load();
+})();
+</script>
+</body>
+</html>
