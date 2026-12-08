@@ -199,7 +199,16 @@
       dep_forfeited: "선입금 돌려드리지 않음", dep_credited: "다음 방문에 사용",
       e_deposit_required: "이 예약은 선입금이 필요해요. 페이지를 새로 고쳐 주세요.",
       e_deposit_unavailable: "지금은 선입금 결제를 할 수 없어요. 매장에 연락해 주세요.",
-      e_consent_required: "선입금 규정에 동의해 주세요"
+      e_consent_required: "선입금 규정에 동의해 주세요",
+      // 2026-12-08 직접 받기(0050): 돈은 매장 계좌나 링크로 바로 간다
+      depSoon: "입금할 시간이 필요해서 지금부터 {m}분 뒤 시간부터 고를 수 있어요.",
+      depLateKeep: "그 뒤에 취소하거나 오지 않으면 시술 가격의 {p}%를 빼고 돌려드려요.",
+      submitManual: "예약하고 입금 안내 받기",
+      manualTitle: "입금하면 예약이 확정돼요", manualText: "아래로 선입금을 보내 주세요. 매장이 확인하면 예약이 확정돼요.",
+      payBy: "입금 기한", copy: "복사", copied: "복사했어요",
+      k_bank: "계좌", k_toss: "토스", k_kakaopay: "카카오페이", k_clabe: "CLABE", k_mp_link: "Mercado Pago", k_link: "결제 링크",
+      dep_partial: "선입금 일부 돌려드림",
+      e_too_soon_for_deposit: "입금할 시간이 부족한 시간이에요. 조금 더 뒤 시간을 골라 주세요."
     },
     en: {
       loading: "Loading…", pickService: "Choose a service", pickTime: "Choose a date and time",
@@ -239,7 +248,15 @@
       dep_forfeited: "Deposit kept", dep_credited: "Credit for next visit",
       e_deposit_required: "This booking needs a deposit. Please reload the page.",
       e_deposit_unavailable: "Deposit payment isn't available right now. Please contact the shop.",
-      e_consent_required: "Please accept the deposit policy"
+      e_consent_required: "Please accept the deposit policy",
+      depSoon: "You need time to send the deposit, so times start {m} minutes from now.",
+      depLateKeep: "If you cancel later or don't show up, {p}% of the service price is kept and the rest is refunded.",
+      submitManual: "Book and get payment details",
+      manualTitle: "Send the deposit to confirm", manualText: "Send the deposit below. Your booking is confirmed once the shop sees it.",
+      payBy: "Pay by", copy: "Copy", copied: "Copied",
+      k_bank: "Bank account", k_toss: "Toss", k_kakaopay: "KakaoPay", k_clabe: "CLABE", k_mp_link: "Mercado Pago", k_link: "Payment link",
+      dep_partial: "Deposit partly refunded",
+      e_too_soon_for_deposit: "That time is too soon to send the deposit. Please pick a later time."
     },
     // 2026-12-07 멕시코(es-MX). 가운뎃점 없이, 손님에게는 tú 로 통일
     es: {
@@ -280,7 +297,15 @@
       dep_forfeited: "Depósito no devuelto", dep_credited: "Saldo para tu próxima visita",
       e_deposit_required: "Esta cita requiere depósito. Recarga la página.",
       e_deposit_unavailable: "Ahora no se puede pagar el depósito. Contacta al negocio.",
-      e_consent_required: "Acepta la política del depósito"
+      e_consent_required: "Acepta la política del depósito",
+      depSoon: "Necesitas tiempo para enviar el depósito, así que los horarios empiezan en {m} minutos.",
+      depLateKeep: "Si cancelas después o no llegas, se descuenta el {p}% del precio del servicio y te devolvemos el resto.",
+      submitManual: "Reservar y ver datos de pago",
+      manualTitle: "Envía el depósito para confirmar", manualText: "Envía el depósito a estos datos. Tu cita se confirma cuando el negocio lo reciba.",
+      payBy: "Pagar antes de", copy: "Copiar", copied: "Copiado",
+      k_bank: "Cuenta bancaria", k_toss: "Toss", k_kakaopay: "KakaoPay", k_clabe: "CLABE", k_mp_link: "Mercado Pago", k_link: "Enlace de pago",
+      dep_partial: "Depósito devuelto en parte",
+      e_too_soon_for_deposit: "Ese horario es muy pronto para enviar el depósito. Elige uno más tarde."
     }
   };
   // ── 사진 보고 예약(/p/ 포트폴리오, /t/ 감사 페이지에서 들어옴, 2026-11-11) ──
@@ -308,11 +333,25 @@
   }
   function t(lang, key) { var d = STR[lang] || STR.ko; return d[key] != null ? d[key] : lang !== "ko" && STR.en[key] != null ? STR.en[key] : (STR.ko[key] || key); }
   // 선입금 규정 문장(2026-12-07). terms: {hold_minutes, cancel_window_hours, late_cancel_policy}
+  //   2026-12-08 직접 받기(collect: "manual"): 늦은 취소, 노쇼는 late_keep_pct(추천 10)% 만 빼고 돌려준다
   function depositTerms(terms, lang) {
-    var x = terms || {};
-    return [t(lang, "depHold").replace("{m}", String(x.hold_minutes || 30)),
-            t(lang, "depWindow").replace("{h}", String(x.cancel_window_hours == null ? 24 : x.cancel_window_hours)),
-            t(lang, x.late_cancel_policy === "credit" ? "depLateCredit" : "depLateForfeit")];
+    var x = terms || {}, m = String(x.hold_minutes || 120);
+    var late = x.collect === "manual"
+      ? t(lang, "depLateKeep").replace("{p}", String(x.late_keep_pct == null ? 10 : Number(x.late_keep_pct)))
+      : t(lang, x.late_cancel_policy === "credit" ? "depLateCredit" : "depLateForfeit");
+    return [t(lang, "depSoon").replace("{m}", m), t(lang, "depHold").replace("{m}", m),
+            t(lang, "depWindow").replace("{h}", String(x.cancel_window_hours == null ? 24 : x.cancel_window_hours)), late];
+  }
+  // 선입금 예약은 지금 + 결제 대기 시간 이후 시작만 (서버 deposit_slot_ok 와 같다). "YYYY-MM-DD HH:MM" 끼리 비교
+  function depositCutoff(tz, holdMinutes, now) {
+    var d = new Date((now || new Date()).getTime() + Math.min(1440, Math.max(10, Number(holdMinutes) || 120)) * 60000);
+    var p = {};
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz || "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + "-" + p.month + "-" + p.day + " " + p.hour + ":" + p.minute;
+  }
+  function timesAfter(day, times, cutoff) {
+    return (times || []).filter(function (hm) { return !cutoff || (day + " " + hm) >= cutoff; });
   }
   // 결제 대행사에서 돌아온 주소: ?r=<예약번호>&paid=1|0
   function parseReturn(href) {
@@ -327,7 +366,7 @@
     validateForm: validateForm, requestId: requestId, rwgCookies: rwgCookies, readCookie: readCookie, rwgFor: rwgFor,
     conversionBody: conversionBody, addDays: addDays, weekday: weekday, todayIn: todayIn, dayStrip: dayStrip,
     groupTimes: groupTimes, fmtPrice: fmtPrice, fmtDuration: fmtDuration, fmtWhen: fmtWhen, pickLang: pickLang,
-    t: t, errorText: errorText, depositTerms: depositTerms, parseReturn: parseReturn, parsePrefill: parsePrefill, prefillNote: prefillNote, DOW: DOW, SLUG_RE: SLUG_RE, REF_RE: REF_RE, STR: STR
+    t: t, errorText: errorText, depositTerms: depositTerms, depositCutoff: depositCutoff, timesAfter: timesAfter, parseReturn: parseReturn, parsePrefill: parsePrefill, prefillNote: prefillNote, DOW: DOW, SLUG_RE: SLUG_RE, REF_RE: REF_RE, STR: STR
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.BookingCore = api;

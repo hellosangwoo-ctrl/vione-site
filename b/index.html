@@ -72,6 +72,12 @@ button{font:inherit;color:inherit}
 .dep ul{margin:8px 0 12px;padding-left:18px;font-size:14px;color:var(--sub)}
 .dep li{margin:2px 0}
 .dep .err{color:var(--err);font-size:13.5px;margin-top:6px}
+.pay{margin:14px 0 0;text-align:left}
+.pay .m{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pay .m:first-of-type{border-top:0}
+.pay .k{font-size:13px;color:var(--sub)}
+.pay .v{font-weight:600;word-break:break-all}
+.pay .cp{flex:none;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;cursor:pointer}
 .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(251,246,240,.96);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));backdrop-filter:saturate(1.2) blur(6px)}
 .bar .in{max-width:440px;margin:0 auto}
 .bar .sum{font-size:13.5px;color:var(--sub);margin-bottom:8px;min-height:20px}
@@ -165,6 +171,12 @@ button{font:inherit;color:inherit}
     <div class="ico ok" id="doneIco"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1 id="doneTitle"></h1>
     <p id="doneText"></p>
+    <!-- 2026-12-08 직접 받기: 금액, 기한, 받을 곳 -->
+    <div class="dep pay" id="donePay" hidden>
+      <div class="hd"><span id="tPayAmt"></span><b id="payAmt"></b></div>
+      <div class="k" id="payBy"></div>
+      <div id="payList"></div>
+    </div>
     <div class="ticket">
       <span class="lb" id="tRefLabel"></span>
       <span class="ref" id="doneRef"></span>
@@ -351,6 +363,7 @@ button{font:inherit;color:inherit}
         var ul = $("depTerms"); ul.innerHTML = "";
         C.depositTerms(S.dep, lang).forEach(function (line) { var li = document.createElement("li"); li.textContent = line; ul.appendChild(li); });
       }
+      if (S.dates.length) renderTimes();
       updateBar();
     }).catch(function () { S.dep = null; updateBar(); });
   }
@@ -401,8 +414,12 @@ button{font:inherit;color:inherit}
   function renderTimes() {
     var box = $("timeSlots"); box.innerHTML = "";
     var d = S.dates.filter(function (x) { return x.date === S.day; })[0];
-    if (!d || !d.times.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = T("noSlots"); box.appendChild(e); return; }
-    var g = C.groupTimes(d.times);
+    // 선입금 예약은 입금할 시간(hold_minutes) 뒤부터만 고를 수 있다(2026-12-08)
+    var cut = S.dep && S.dep.required ? C.depositCutoff(S.page.store.tz, S.dep.hold_minutes) : null;
+    var times = d ? C.timesAfter(d.date, d.times, cut) : [];
+    if (S.time && times.indexOf(S.time) < 0) S.time = null;
+    if (!times.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = T("noSlots"); box.appendChild(e); return; }
+    var g = C.groupTimes(times);
     [["am", g.am], ["pm", g.pm], ["eve", g.eve]].forEach(function (pair) {
       if (!pair[1].length) return;
       var wrap = document.createElement("div"); wrap.className = "tgroup";
@@ -428,7 +445,7 @@ button{font:inherit;color:inherit}
 
   function updateBar() {
     var auto = S.page && S.page.store.auto_confirm;
-    $("submit").textContent = S.sending ? T("sending") : T(S.dep && S.dep.required ? "submitPay" : auto ? "submitAuto" : "submit");
+    $("submit").textContent = S.sending ? T("sending") : T(S.dep && S.dep.required ? (S.dep.collect === "manual" ? "submitManual" : "submitPay") : auto ? "submitAuto" : "submit");
     var parts = [];
     if (S.svc) parts.push(S.svc.name);
     if (S.day && S.time) parts.push(C.fmtWhen(S.day + " " + S.time, lang));
@@ -500,7 +517,8 @@ button{font:inherit;color:inherit}
         $("submitErr").textContent = C.errorText(code, lang); $("submitErr").hidden = false;
         if (code === "slot_unavailable") { S.time = null; S.rid = null; reloadSameDay(); }
         if (code === "bad_phone") showErrs({ phone: T("errPhone") });
-        if (code === "deposit_required" || code === "consent_required") quoteDeposit();
+        if (code === "deposit_required" || code === "consent_required" || code === "too_soon_for_deposit") quoteDeposit();
+        if (code === "too_soon_for_deposit") S.time = null;
         updateBar(); return;
       }
       if (r.checkout_url && /^https:\/\//.test(r.checkout_url)) {
@@ -509,10 +527,34 @@ button{font:inherit;color:inherit}
         location.href = r.checkout_url; return;
       }
       S.sending = false; renderDone(r);
+      if (r.deposit && r.deposit.collect === "manual") renderManualPay(r.deposit);
     }).catch(function () {
       S.sending = false; updateBar();
       $("submitErr").textContent = C.errorText("generic", lang); $("submitErr").hidden = false;
     });
+  }
+
+  // 직접 받기: 매장 계좌나 링크를 보여 주고 복사 버튼을 단다. 확인은 원장님이 앱에서 한다
+  function renderManualPay(dp) {
+    text("doneTitle", "manualTitle"); text("doneText", "manualText"); $("doneIco").hidden = true;
+    text("tPayAmt", "depAmount"); $("payAmt").textContent = dp.display || "";
+    $("payBy").textContent = dp.hold_until ? T("payBy") + " " + new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : lang === "es" ? "es-MX" : "en-US",
+      { timeZone: S.page.store.tz, month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(dp.hold_until)) : "";
+    var list = $("payList"); list.innerHTML = "";
+    (dp.methods || []).forEach(function (m) {
+      var row = document.createElement("div"); row.className = "m";
+      var left = document.createElement("div");
+      var k = document.createElement("div"); k.className = "k"; k.textContent = T("k_" + m.kind);
+      var v = document.createElement(/^https:\/\//.test(m.value) ? "a" : "div"); v.className = "v"; v.textContent = m.value;
+      if (v.tagName === "A") { v.href = m.value; v.target = "_blank"; v.rel = "noopener"; }
+      left.appendChild(k); left.appendChild(v); row.appendChild(left);
+      var b = document.createElement("button"); b.type = "button"; b.className = "cp"; b.textContent = T("copy");
+      b.addEventListener("click", function () {
+        try { navigator.clipboard.writeText(m.value).then(function () { b.textContent = T("copied"); }); } catch (e) {}
+      });
+      row.appendChild(b); list.appendChild(row);
+    });
+    $("donePay").hidden = false;
   }
 
   // 결제 대행사에서 돌아온 화면. 결제 확인은 서버 웹훅이 하므로 여기서는 안내만 한다
