@@ -150,9 +150,13 @@ button{font:inherit;color:inherit}
         <div class="field"><div class="err" id="eAgree" hidden></div></div>
         <!-- 2026-12-07 멕시코 예약 선입금: 금액, 규정, 동의 -->
         <div class="dep" id="depBox" hidden>
+          <!-- 2026-12-08 손님이 고르는 선입금(0051): 고르면 금액, 규정, 동의가 열린다 -->
+          <label class="agree" id="prepayRow" hidden><input type="checkbox" id="fPrepay"><span id="tPrepay"></span></label>
+          <div id="depMore">
           <div class="hd"><span id="tDepTitle"></span><b id="depAmt"></b></div>
           <ul id="depTerms"></ul>
           <label class="agree"><input type="checkbox" id="fDepAgree"><span id="tDepConsent"></span></label>
+          </div>
           <div class="err" id="eDep" hidden></div>
         </div>
       </form>
@@ -281,6 +285,8 @@ button{font:inherit;color:inherit}
             function (e) { clearTimeout(timer); throw e; });
   }
   function depOn() { return !!(S.page && S.page.deposit && S.page.deposit.on); }
+  // 이 예약에 선입금을 받는가: 매장이 강제하거나, 손님이 고른(optional) 경우 (0051)
+  function needDep() { return !!(S.dep && (S.dep.required || (S.dep.optional && $("fPrepay").checked))); }
 
   function message(titleKey, textKey, retry) {
     text("msgTitle", titleKey); text("msgText", textKey);
@@ -356,8 +362,11 @@ button{font:inherit;color:inherit}
     return fn({ action: "quote", slug: entry.slug, service_id: svcId, phone: phone }).then(function (q) {
       if (!S.svc || S.svc.id !== svcId) return;
       S.dep = q && q.ok ? q : null;
-      var on = !!(S.dep && S.dep.required);
+      var opt = !!(S.dep && S.dep.optional && !S.dep.required), on = !!(S.dep && (S.dep.required || opt));
       $("depBox").hidden = !on;
+      $("prepayRow").hidden = !opt;
+      if (opt) $("tPrepay").textContent = S.dep.discount_display ? T("prepay").replace("{d}", S.dep.discount_display) : T("prepayPlain");
+      $("depMore").hidden = opt && !$("fPrepay").checked;
       if (on) {
         $("depAmt").textContent = S.dep.display;
         var ul = $("depTerms"); ul.innerHTML = "";
@@ -415,7 +424,7 @@ button{font:inherit;color:inherit}
     var box = $("timeSlots"); box.innerHTML = "";
     var d = S.dates.filter(function (x) { return x.date === S.day; })[0];
     // 선입금 예약은 입금할 시간(hold_minutes) 뒤부터만 고를 수 있다(2026-12-08)
-    var cut = S.dep && S.dep.required ? C.depositCutoff(S.page.store.tz, S.dep.hold_minutes) : null;
+    var cut = needDep() ? C.depositCutoff(S.page.store.tz, S.dep.hold_minutes) : null;
     var times = d ? C.timesAfter(d.date, d.times, cut) : [];
     if (S.time && times.indexOf(S.time) < 0) S.time = null;
     if (!times.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = T("noSlots"); box.appendChild(e); return; }
@@ -445,7 +454,7 @@ button{font:inherit;color:inherit}
 
   function updateBar() {
     var auto = S.page && S.page.store.auto_confirm;
-    $("submit").textContent = S.sending ? T("sending") : T(S.dep && S.dep.required ? (S.dep.collect === "manual" ? "submitManual" : "submitPay") : auto ? "submitAuto" : "submit");
+    $("submit").textContent = S.sending ? T("sending") : T(needDep() ? (S.dep.collect === "manual" ? "submitManual" : "submitPay") : auto ? "submitAuto" : "submit");
     var parts = [];
     if (S.svc) parts.push(S.svc.name);
     if (S.day && S.time) parts.push(C.fmtWhen(S.day + " " + S.time, lang));
@@ -459,6 +468,11 @@ button{font:inherit;color:inherit}
     var v = e.target.value; if (/^[0-9-]*$/.test(v)) e.target.value = C.formatPhoneKR(v);
   });
   $("fPhone").addEventListener("change", function () { if (depOn() && S.svc) quoteDeposit(); });
+  $("fPrepay").addEventListener("change", function () {
+    $("depMore").hidden = !$("fPrepay").checked; $("eDep").hidden = true;
+    if (S.dates.length) renderTimes();
+    updateBar();
+  });
 
   function showErrs(errs) {
     [["name", "fName", "eName"], ["phone", "fPhone", "ePhone"], ["note", "fNote", "eNote"], ["agree", "fAgree", "eAgree"]].forEach(function (x) {
@@ -503,13 +517,14 @@ button{font:inherit;color:inherit}
 
   // 선입금 매장: 서버(deposit-checkout)가 예약을 '결제 대기'로 잡고 결제 대행사 주소를 준다
   function submitDeposit(f) {
-    var need = S.dep && S.dep.required;
+    var need = needDep();
     $("eDep").hidden = true;
     if (need && !$("fDepAgree").checked) { $("eDep").textContent = T("errDepConsent"); $("eDep").hidden = false; $("fDepAgree").focus(); return; }
     S.sending = true; S.rid = S.rid || C.requestId(); updateBar();
     $("submitErr").hidden = true;
     fn({ action: "create", slug: entry.slug, service_id: S.svc.id, start: S.day + " " + S.time, name: f.name.trim(), phone: f.phone,
          note: C.prefillNote(pre, f.note, lang), request_id: S.rid, consent: !!need && $("fDepAgree").checked,
+         prepay: !!(S.dep && S.dep.optional && $("fPrepay").checked),
          attribution: pre.look || pre.svc ? { channel: "portfolio" } : null }).then(function (r) {
       if (!r || !r.ok) {
         S.sending = false;
@@ -537,6 +552,7 @@ button{font:inherit;color:inherit}
   // 직접 받기: 매장 계좌나 링크를 보여 주고 복사 버튼을 단다. 확인은 원장님이 앱에서 한다
   function renderManualPay(dp) {
     text("doneTitle", "manualTitle"); text("doneText", "manualText"); $("doneIco").hidden = true;
+    if (dp.discount_display) $("doneText").textContent += " " + T("depDiscount").replace("{d}", dp.discount_display);
     text("tPayAmt", "depAmount"); $("payAmt").textContent = dp.display || "";
     $("payBy").textContent = dp.hold_until ? T("payBy") + " " + new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : lang === "es" ? "es-MX" : "en-US",
       { timeZone: S.page.store.tz, month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(dp.hold_until)) : "";

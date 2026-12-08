@@ -204,6 +204,8 @@
       depSoon: "입금할 시간이 필요해서 지금부터 {m}분 뒤 시간부터 고를 수 있어요.",
       depLateKeep: "그 뒤에 취소하거나 오지 않으면 시술 가격의 {p}%를 빼고 돌려드려요.",
       submitManual: "예약하고 입금 안내 받기",
+      // 2026-12-08 손님이 고르는 선입금(0051)
+      prepay: "선입금하고 {d} 할인받기", prepayPlain: "선입금하기", depDiscount: "방문 때 {d} 할인해 드려요.",
       manualTitle: "입금하면 예약이 확정돼요", manualText: "아래로 선입금을 보내 주세요. 매장이 확인하면 예약이 확정돼요.",
       payBy: "입금 기한", copy: "복사", copied: "복사했어요",
       k_bank: "계좌", k_toss: "토스", k_kakaopay: "카카오페이", k_clabe: "CLABE", k_mp_link: "Mercado Pago", k_link: "결제 링크",
@@ -252,6 +254,7 @@
       depSoon: "You need time to send the deposit, so times start {m} minutes from now.",
       depLateKeep: "If you cancel later or don't show up, {p}% of the service price is kept and the rest is refunded.",
       submitManual: "Book and get payment details",
+      prepay: "Pay a deposit and get {d} off", prepayPlain: "Pay a deposit", depDiscount: "You get {d} off at your visit.",
       manualTitle: "Send the deposit to confirm", manualText: "Send the deposit below. Your booking is confirmed once the shop sees it.",
       payBy: "Pay by", copy: "Copy", copied: "Copied",
       k_bank: "Bank account", k_toss: "Toss", k_kakaopay: "KakaoPay", k_clabe: "CLABE", k_mp_link: "Mercado Pago", k_link: "Payment link",
@@ -301,6 +304,7 @@
       depSoon: "Necesitas tiempo para enviar el depósito, así que los horarios empiezan en {m} minutos.",
       depLateKeep: "Si cancelas después o no llegas, se descuenta el {p}% del precio del servicio y te devolvemos el resto.",
       submitManual: "Reservar y ver datos de pago",
+      prepay: "Paga un anticipo y obtén {d} de descuento", prepayPlain: "Pagar anticipo", depDiscount: "Tienes {d} de descuento en tu visita.",
       manualTitle: "Envía el depósito para confirmar", manualText: "Envía el depósito a estos datos. Tu cita se confirma cuando el negocio lo reciba.",
       payBy: "Pagar antes de", copy: "Copiar", copied: "Copiado",
       k_bank: "Cuenta bancaria", k_toss: "Toss", k_kakaopay: "KakaoPay", k_clabe: "CLABE", k_mp_link: "Mercado Pago", k_link: "Enlace de pago",
@@ -340,7 +344,8 @@
       ? t(lang, "depLateKeep").replace("{p}", String(x.late_keep_pct == null ? 10 : Number(x.late_keep_pct)))
       : t(lang, x.late_cancel_policy === "credit" ? "depLateCredit" : "depLateForfeit");
     return [t(lang, "depSoon").replace("{m}", m), t(lang, "depHold").replace("{m}", m),
-            t(lang, "depWindow").replace("{h}", String(x.cancel_window_hours == null ? 24 : x.cancel_window_hours)), late];
+            t(lang, "depWindow").replace("{h}", String(x.cancel_window_hours == null ? 24 : x.cancel_window_hours)), late]
+      .concat(x.discount_display ? [t(lang, "depDiscount").replace("{d}", x.discount_display)] : []);
   }
   // 선입금 예약은 지금 + 결제 대기 시간 이후 시작만 (서버 deposit_slot_ok 와 같다). "YYYY-MM-DD HH:MM" 끼리 비교
   function depositCutoff(tz, holdMinutes, now) {
