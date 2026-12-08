@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Pago de prueba — OSEYO</title>
+<!-- 2026-12-07 가짜 결제 대행사 화면(PAYMENT_PROVIDER=fake 일 때만 쓰인다).
+     진짜 대행사가 붙으면 손님은 대행사 호스팅 결제 화면으로 가고 이 페이지는 쓰지 않는다.
+     카드 번호 같은 결제 정보는 받지 않는다. 버튼 하나로 '결제됨' 웹훅을 서버가 서명해서 보낸다. -->
+<style>
+:root{--bg:#FBF6F0;--ink:#2B1E16;--sub:#5C4D42;--line:#EADCCE;--accent:#C4481A;--card:#fff;--warn-bg:#FFF4D6;--warn-ink:#7A5200;--err:#B3261E;--err-bg:#FDECEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:440px;margin:0 auto;padding:28px 20px 40px}
+.test{display:inline-block;background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:3px 8px;font-size:13px;font-weight:700}
+h1{font-size:20px;margin:12px 0 4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--sub)}
+.row b{color:var(--ink)}
+.amt{font-size:28px;font-weight:800;margin-top:6px}
+.btn{display:block;width:100%;height:52px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-align:center;line-height:52px;text-decoration:none}
+.btn.sec{background:transparent;color:var(--sub);border:1px solid var(--line);margin-top:10px}
+.btn[disabled]{opacity:.55}
+.err{background:var(--err-bg);color:var(--err);border-radius:12px;padding:12px 14px;font-size:14px}
+p.note{font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+  <span class="test" id="tTest"></span>
+  <h1 id="tTitle"></h1>
+  <div id="info" hidden>
+    <div class="box">
+      <div class="row"><span id="tStore"></span><b id="vStore"></b></div>
+      <div class="row"><span id="tSvc"></span><b id="vSvc"></b></div>
+      <div class="amt" id="vAmt"></div>
+    </div>
+    <button class="btn" id="pay" type="button"></button>
+    <a class="btn sec" id="cancel"></a>
+    <p class="note" id="tNote"></p>
+  </div>
+  <div class="err" id="err" hidden></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var FN_URL = "https://awnumaschuictuclucmt.supabase.co/functions/v1/deposit-checkout";
+  var KEY = "sb_publishable_JPdIb72UcP7lZfmOtFXflg_GFMh_0tT"; // 공개용 키
+  var STR = {
+    es: { test: "PAGO DE PRUEBA", title: "Pagar depósito", store: "Negocio", svc: "Servicio", pay: "Pagar (prueba)", cancel: "Cancelar",
+          note: "Esta es una pantalla de prueba. No se cobra dinero ni se piden datos de tarjeta.", paying: "Procesando…",
+          done: "Este depósito ya no está pendiente.", bad: "No encontramos este pago. Vuelve a la página de citas.", err: "No se pudo procesar. Inténtalo de nuevo." },
+    en: { test: "TEST PAYMENT", title: "Pay deposit", store: "Shop", svc: "Service", pay: "Pay (test)", cancel: "Cancel",
+          note: "This is a test screen. No money is charged and no card details are asked for.", paying: "Processing…",
+          done: "This deposit is no longer pending.", bad: "Payment not found. Go back to the booking page.", err: "Couldn't process. Please try again." },
+    ko: { test: "시험 결제", title: "선입금 결제", store: "매장", svc: "시술", pay: "결제하기(시험)", cancel: "취소",
+          note: "시험용 화면이에요. 돈이 나가지 않고 카드 정보도 받지 않아요.", paying: "처리 중…",
+          done: "이미 처리된 선입금이에요.", bad: "결제를 찾을 수 없어요. 예약 페이지로 돌아가 주세요.", err: "처리하지 못했어요. 다시 시도해 주세요." }
+  };
+  var l = ((navigator.languages && navigator.languages[0]) || navigator.language || "es").toLowerCase();
+  var lang = /^ko/.test(l) ? "ko" : /^en/.test(l) ? "en" : "es";
+  document.documentElement.lang = lang;
+  var T = STR[lang];
+  var $ = function (id) { return document.getElementById(id); };
+  $("tTest").textContent = T.test; $("tTitle").textContent = T.title;
+  $("tStore").textContent = T.store; $("tSvc").textContent = T.svc;
+  $("pay").textContent = T.pay; $("cancel").textContent = T.cancel; $("tNote").textContent = T.note;
+
+  var q = new URL(location.href).searchParams;
+  var ref = q.get("fake_pay") || "", sig = q.get("sig") || "";
+  function fail(msg) { $("err").textContent = msg; $("err").hidden = false; }
+  function call(body) {
+    return fetch(FN_URL, { method: "POST", headers: { apikey: KEY, authorization: "Bearer " + KEY, "content-type": "application/json" },
+                           body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function safeRedirect(u) { if (typeof u === "string" && /^https:\/\//.test(u)) location.href = u; }
+  if (!/^fake_[0-9a-f]{24}$/.test(ref)) { fail(T.bad); return; }
+
+  call({ action: "fake_info", ref: ref, sig: sig }).then(function (d) {
+    if (!d || !d.ok) return fail(T.bad);
+    $("vStore").textContent = d.store || ""; $("vSvc").textContent = d.service || ""; $("vAmt").textContent = d.display || "";
+    if (/^https:\/\//.test(d.cancel_url || "")) $("cancel").href = d.cancel_url;
+    $("info").hidden = false;
+    if (d.status !== "pending") { $("pay").disabled = true; fail(T.done); }
+  }).catch(function () { fail(T.err); });
+
+  $("pay").addEventListener("click", function () {
+    $("pay").disabled = true; $("pay").textContent = T.paying; $("err").hidden = true;
+    call({ action: "fake_pay", ref: ref, sig: sig, result: "paid" }).then(function (d) {
+      if (d && d.ok) return safeRedirect(d.redirect);
+      $("pay").disabled = false; $("pay").textContent = T.pay; fail(T.err);
+    }).catch(function () { $("pay").disabled = false; $("pay").textContent = T.pay; fail(T.err); });
+  });
+})();
+</script>
+</body>
+</html>

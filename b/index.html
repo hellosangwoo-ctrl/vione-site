@@ -66,6 +66,18 @@ button{font:inherit;color:inherit}
 .agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--sub)}
 .agree input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:var(--accent)}
 .agree a{color:var(--accent-ink)}
+.dep{margin:14px 0 0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.dep .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.dep .hd b{font-size:20px}
+.dep ul{margin:8px 0 12px;padding-left:18px;font-size:14px;color:var(--sub)}
+.dep li{margin:2px 0}
+.dep .err{color:var(--err);font-size:13.5px;margin-top:6px}
+.pay{margin:14px 0 0;text-align:left}
+.pay .m{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pay .m:first-of-type{border-top:0}
+.pay .k{font-size:13px;color:var(--sub)}
+.pay .v{font-weight:600;word-break:break-all}
+.pay .cp{flex:none;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;cursor:pointer}
 .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(251,246,240,.96);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));backdrop-filter:saturate(1.2) blur(6px)}
 .bar .in{max-width:440px;margin:0 auto}
 .bar .sum{font-size:13.5px;color:var(--sub);margin-bottom:8px;min-height:20px}
@@ -86,7 +98,7 @@ button{font:inherit;color:inherit}
 .ticket .row{font-size:15px}
 #stInfo{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--chip);color:var(--sub)}
-.pill.confirmed{background:var(--ok-bg);color:var(--ok)} .pill.requested{background:var(--warn-bg);color:var(--warn-ink)} .pill.cancelled{background:var(--err-bg);color:var(--err)}
+.pill.pending{background:var(--warn-bg);color:var(--warn-ink)} .pill.confirmed{background:var(--ok-bg);color:var(--ok)} .pill.requested{background:var(--warn-bg);color:var(--warn-ink)} .pill.cancelled{background:var(--err-bg);color:var(--err)}
 .acts{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .acts .two{display:flex;gap:10px} .acts .two .btn{flex:1;font-size:15px;min-height:48px}
 .foot{margin-top:28px;padding:0 20px;font-size:12px;color:var(--mute);text-align:center}
@@ -136,6 +148,17 @@ button{font:inherit;color:inherit}
         <div class="field"><label for="fNote" id="tNote"></label><textarea id="fNote" name="note" maxlength="200"></textarea><div class="err" id="eNote" hidden></div></div>
         <label class="agree"><input type="checkbox" id="fAgree"><span><span id="tAgree"></span> <a href="https://hellosangwoo-ctrl.github.io/vione-legal/privacy-policy.html" target="_blank" rel="noopener" id="tPrivacy"></a></span></label>
         <div class="field"><div class="err" id="eAgree" hidden></div></div>
+        <!-- 2026-12-07 멕시코 예약 선입금: 금액, 규정, 동의 -->
+        <div class="dep" id="depBox" hidden>
+          <!-- 2026-12-08 손님이 고르는 선입금(0051): 고르면 금액, 규정, 동의가 열린다 -->
+          <label class="agree" id="prepayRow" hidden><input type="checkbox" id="fPrepay"><span id="tPrepay"></span></label>
+          <div id="depMore">
+          <div class="hd"><span id="tDepTitle"></span><b id="depAmt"></b></div>
+          <ul id="depTerms"></ul>
+          <label class="agree"><input type="checkbox" id="fDepAgree"><span id="tDepConsent"></span></label>
+          </div>
+          <div class="err" id="eDep" hidden></div>
+        </div>
       </form>
     </div>
     <p class="foot" id="footBook"></p>
@@ -152,6 +175,12 @@ button{font:inherit;color:inherit}
     <div class="ico ok" id="doneIco"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h1 id="doneTitle"></h1>
     <p id="doneText"></p>
+    <!-- 2026-12-08 직접 받기: 금액, 기한, 받을 곳 -->
+    <div class="dep pay" id="donePay" hidden>
+      <div class="hd"><span id="tPayAmt"></span><b id="payAmt"></b></div>
+      <div class="k" id="payBy"></div>
+      <div id="payList"></div>
+    </div>
     <div class="ticket">
       <span class="lb" id="tRefLabel"></span>
       <span class="ref" id="doneRef"></span>
@@ -182,6 +211,7 @@ button{font:inherit;color:inherit}
         <span class="row" id="stStore" style="font-weight:700"></span>
         <span class="row" id="stWhen"></span>
         <span class="row" id="stSvc"></span>
+        <span class="row" id="stDep" hidden></span>
       </div>
       <div class="alert err" id="stErr" role="alert" hidden style="margin:8px 0 0"></div>
     </div>
@@ -219,7 +249,9 @@ button{font:inherit;color:inherit}
 
   var entry = C.parseEntry(location.href);
   var pre = C.parsePrefill(location.href);   // 사진 보고 예약(/p/, /t/ 에서)
-  var S = { page: null, svc: null, from: null, dates: [], day: null, time: null, sending: false, rid: null, maxDay: null };
+  var S = { page: null, svc: null, from: null, dates: [], day: null, time: null, sending: false, rid: null, maxDay: null, dep: null };
+  var FN_URL = SUPABASE_URL + "/functions/v1/deposit-checkout"; // 선입금이 켜진 매장만 이 함수로 예약한다(2026-12-07)
+  var back = C.parseReturn(location.href);                     // 결제 대행사에서 돌아옴
 
   function show(id) { ["vLoading", "vBook", "vDone", "vStatus", "vMsg"].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
   function text(id, k) { $(id).textContent = T(k); }
@@ -243,6 +275,19 @@ button{font:inherit;color:inherit}
             function (e) { clearTimeout(timer); throw e; });
   }
 
+  function fn(body) {
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    return fetch(FN_URL, {
+      method: "POST", headers: { apikey: SUPABASE_KEY, authorization: "Bearer " + SUPABASE_KEY, "content-type": "application/json" },
+      body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { clearTimeout(timer); return r.json().catch(function () { return { ok: false, error: "generic" }; }); },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+  function depOn() { return !!(S.page && S.page.deposit && S.page.deposit.on); }
+  // 이 예약에 선입금을 받는가: 매장이 강제하거나, 손님이 고른(optional) 경우 (0051)
+  function needDep() { return !!(S.dep && (S.dep.required || (S.dep.optional && $("fPrepay").checked))); }
+
   function message(titleKey, textKey, retry) {
     text("msgTitle", titleKey); text("msgText", textKey);
     $("msgRetry").hidden = !retry;
@@ -264,13 +309,14 @@ button{font:inherit;color:inherit}
 
   function renderStore() {
     var st = S.page.store;
-    document.title = st.name + " " + (lang === "ko" ? "예약" : "booking") + " — 오셔요";
+    document.title = st.name + " " + T("booking") + " — 오셔요";
     $("storeName").textContent = st.name;
     $("storeMeta").textContent = [st.address, st.phone].filter(Boolean).join("  |  ");
     if (st.notice) { $("storeNotice").textContent = st.notice; $("storeNotice").hidden = false; }
     text("tPowered", "poweredBy"); text("tPickService", "pickService"); text("tPickTime", "pickTime"); text("tYourInfo", "yourInfo");
     text("tName", "name"); text("tPhone", "phone"); text("tNote", "note"); $("fNote").placeholder = T("notePh");
     text("tAgree", "agree"); text("tPrivacy", "privacy");
+    text("tDepTitle", "depTitle"); text("tDepConsent", "depConsent");
     var list = $("svcList"); list.innerHTML = "";
     if (!S.page.services.length) { list.innerHTML = '<div class="empty"></div>'; list.firstChild.textContent = T("e_service_not_found"); }
     S.page.services.forEach(function (v, i) {
@@ -306,7 +352,29 @@ button{font:inherit;color:inherit}
     $("s2").classList.remove("dim"); $("timeArea").hidden = false;
     $("s3").classList.add("dim"); $("form").hidden = true;
     loadSlots(S.from, true);
+    S.dep = null; $("depBox").hidden = true;
+    if (depOn()) quoteDeposit();
     updateBar();
+  }
+
+  function quoteDeposit() {
+    var svcId = S.svc.id, phone = $("fPhone").value;
+    return fn({ action: "quote", slug: entry.slug, service_id: svcId, phone: phone }).then(function (q) {
+      if (!S.svc || S.svc.id !== svcId) return;
+      S.dep = q && q.ok ? q : null;
+      var opt = !!(S.dep && S.dep.optional && !S.dep.required), on = !!(S.dep && (S.dep.required || opt));
+      $("depBox").hidden = !on;
+      $("prepayRow").hidden = !opt;
+      if (opt) $("tPrepay").textContent = S.dep.discount_display ? T("prepay").replace("{d}", S.dep.discount_display) : T("prepayPlain");
+      $("depMore").hidden = opt && !$("fPrepay").checked;
+      if (on) {
+        $("depAmt").textContent = S.dep.display;
+        var ul = $("depTerms"); ul.innerHTML = "";
+        C.depositTerms(S.dep, lang).forEach(function (line) { var li = document.createElement("li"); li.textContent = line; ul.appendChild(li); });
+      }
+      if (S.dates.length) renderTimes();
+      updateBar();
+    }).catch(function () { S.dep = null; updateBar(); });
   }
 
   function loadSlots(from, reset) {
@@ -334,9 +402,9 @@ button{font:inherit;color:inherit}
       var b = document.createElement("button"); b.type = "button";
       b.className = (d.dow === 0 ? "sun " : d.dow === 6 ? "sat " : "") + (d.times.length ? "" : "none");
       b.setAttribute("aria-pressed", String(d.date === S.day));
-      b.setAttribute("aria-label", d.month + "/" + d.day + " " + C.DOW[lang === "ko" ? "ko" : "en"][d.dow] + (d.times.length ? "" : " - " + T("noSlots")));
+      b.setAttribute("aria-label", d.month + "/" + d.day + " " + (C.DOW[lang] || C.DOW.en)[d.dow] + (d.times.length ? "" : " - " + T("noSlots")));
       b.innerHTML = '<span class="w"></span><span class="d"></span>';
-      b.firstChild.textContent = C.DOW[lang === "ko" ? "ko" : "en"][d.dow];
+      b.firstChild.textContent = (C.DOW[lang] || C.DOW.en)[d.dow];
       b.lastChild.textContent = d.day;
       b.addEventListener("click", function () { S.day = d.date; S.time = null; renderDays(); renderTimes(); updateBar(); });
       box.appendChild(b);
@@ -344,7 +412,7 @@ button{font:inherit;color:inherit}
     var last = S.dates[S.dates.length - 1];
     if (last && last.date < S.maxDay) {
       var more = document.createElement("button"); more.type = "button"; more.className = "more";
-      more.textContent = lang === "ko" ? "더 보기 ›" : "More ›";
+      more.textContent = T("more");
       more.addEventListener("click", function () { loadSlots(C.addDays(last.date, 1), false); });
       box.appendChild(more);
     }
@@ -355,8 +423,12 @@ button{font:inherit;color:inherit}
   function renderTimes() {
     var box = $("timeSlots"); box.innerHTML = "";
     var d = S.dates.filter(function (x) { return x.date === S.day; })[0];
-    if (!d || !d.times.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = T("noSlots"); box.appendChild(e); return; }
-    var g = C.groupTimes(d.times);
+    // 선입금 예약은 입금할 시간(hold_minutes) 뒤부터만 고를 수 있다(2026-12-08)
+    var cut = needDep() ? C.depositCutoff(S.page.store.tz, S.dep.hold_minutes) : null;
+    var times = d ? C.timesAfter(d.date, d.times, cut) : [];
+    if (S.time && times.indexOf(S.time) < 0) S.time = null;
+    if (!times.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = T("noSlots"); box.appendChild(e); return; }
+    var g = C.groupTimes(times);
     [["am", g.am], ["pm", g.pm], ["eve", g.eve]].forEach(function (pair) {
       if (!pair[1].length) return;
       var wrap = document.createElement("div"); wrap.className = "tgroup";
@@ -382,7 +454,7 @@ button{font:inherit;color:inherit}
 
   function updateBar() {
     var auto = S.page && S.page.store.auto_confirm;
-    $("submit").textContent = S.sending ? T("sending") : T(auto ? "submitAuto" : "submit");
+    $("submit").textContent = S.sending ? T("sending") : T(needDep() ? (S.dep.collect === "manual" ? "submitManual" : "submitPay") : auto ? "submitAuto" : "submit");
     var parts = [];
     if (S.svc) parts.push(S.svc.name);
     if (S.day && S.time) parts.push(C.fmtWhen(S.day + " " + S.time, lang));
@@ -394,6 +466,12 @@ button{font:inherit;color:inherit}
   $("fPhone").addEventListener("input", function (e) {
     if ((S.page && S.page.store.country) !== "KR") return;
     var v = e.target.value; if (/^[0-9-]*$/.test(v)) e.target.value = C.formatPhoneKR(v);
+  });
+  $("fPhone").addEventListener("change", function () { if (depOn() && S.svc) quoteDeposit(); });
+  $("fPrepay").addEventListener("change", function () {
+    $("depMore").hidden = !$("fPrepay").checked; $("eDep").hidden = true;
+    if (S.dates.length) renderTimes();
+    updateBar();
   });
 
   function showErrs(errs) {
@@ -412,6 +490,7 @@ button{font:inherit;color:inherit}
     if (S.sending) return;
     var f = { name: $("fName").value, phone: $("fPhone").value, note: $("fNote").value, agree: $("fAgree").checked };
     if (!showErrs(C.validateForm(f, S.page.store.country, lang))) return;
+    if (depOn()) return submitDeposit(f);
     S.sending = true; S.rid = S.rid || C.requestId(); updateBar();
     $("submitErr").hidden = true;
     var rwg = C.rwgFor(document.cookie, S.page.store.entity_id);
@@ -435,6 +514,77 @@ button{font:inherit;color:inherit}
       $("submitErr").textContent = C.errorText("generic", lang); $("submitErr").hidden = false;
     });
   });
+
+  // 선입금 매장: 서버(deposit-checkout)가 예약을 '결제 대기'로 잡고 결제 대행사 주소를 준다
+  function submitDeposit(f) {
+    var need = needDep();
+    $("eDep").hidden = true;
+    if (need && !$("fDepAgree").checked) { $("eDep").textContent = T("errDepConsent"); $("eDep").hidden = false; $("fDepAgree").focus(); return; }
+    S.sending = true; S.rid = S.rid || C.requestId(); updateBar();
+    $("submitErr").hidden = true;
+    fn({ action: "create", slug: entry.slug, service_id: S.svc.id, start: S.day + " " + S.time, name: f.name.trim(), phone: f.phone,
+         note: C.prefillNote(pre, f.note, lang), request_id: S.rid, consent: !!need && $("fDepAgree").checked,
+         prepay: !!(S.dep && S.dep.optional && $("fPrepay").checked),
+         attribution: pre.look || pre.svc ? { channel: "portfolio" } : null }).then(function (r) {
+      if (!r || !r.ok) {
+        S.sending = false;
+        var code = (r && r.error) || "generic";
+        $("submitErr").textContent = C.errorText(code, lang); $("submitErr").hidden = false;
+        if (code === "slot_unavailable") { S.time = null; S.rid = null; reloadSameDay(); }
+        if (code === "bad_phone") showErrs({ phone: T("errPhone") });
+        if (code === "deposit_required" || code === "consent_required" || code === "too_soon_for_deposit") quoteDeposit();
+        if (code === "too_soon_for_deposit") S.time = null;
+        updateBar(); return;
+      }
+      if (r.checkout_url && /^https:\/\//.test(r.checkout_url)) {
+        try { localStorage.setItem("oseyo_last_ref", r.ref); } catch (e) {}
+        $("submit").textContent = T("depRedirect");
+        location.href = r.checkout_url; return;
+      }
+      S.sending = false; renderDone(r);
+      if (r.deposit && r.deposit.collect === "manual") renderManualPay(r.deposit);
+    }).catch(function () {
+      S.sending = false; updateBar();
+      $("submitErr").textContent = C.errorText("generic", lang); $("submitErr").hidden = false;
+    });
+  }
+
+  // 직접 받기: 매장 계좌나 링크를 보여 주고 복사 버튼을 단다. 확인은 원장님이 앱에서 한다
+  function renderManualPay(dp) {
+    text("doneTitle", "manualTitle"); text("doneText", "manualText"); $("doneIco").hidden = true;
+    if (dp.discount_display) $("doneText").textContent += " " + T("depDiscount").replace("{d}", dp.discount_display);
+    text("tPayAmt", "depAmount"); $("payAmt").textContent = dp.display || "";
+    $("payBy").textContent = dp.hold_until ? T("payBy") + " " + new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : lang === "es" ? "es-MX" : "en-US",
+      { timeZone: S.page.store.tz, month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(dp.hold_until)) : "";
+    var list = $("payList"); list.innerHTML = "";
+    (dp.methods || []).forEach(function (m) {
+      var row = document.createElement("div"); row.className = "m";
+      var left = document.createElement("div");
+      var k = document.createElement("div"); k.className = "k"; k.textContent = T("k_" + m.kind);
+      var v = document.createElement(/^https:\/\//.test(m.value) ? "a" : "div"); v.className = "v"; v.textContent = m.value;
+      if (v.tagName === "A") { v.href = m.value; v.target = "_blank"; v.rel = "noopener"; }
+      left.appendChild(k); left.appendChild(v); row.appendChild(left);
+      var b = document.createElement("button"); b.type = "button"; b.className = "cp"; b.textContent = T("copy");
+      b.addEventListener("click", function () {
+        try { navigator.clipboard.writeText(m.value).then(function () { b.textContent = T("copied"); }); } catch (e) {}
+      });
+      row.appendChild(b); list.appendChild(row);
+    });
+    $("donePay").hidden = false;
+  }
+
+  // 결제 대행사에서 돌아온 화면. 결제 확인은 서버 웹훅이 하므로 여기서는 안내만 한다
+  function renderReturn() {
+    var ok = back.paid;
+    $("doneIco").hidden = !ok;
+    text("doneTitle", ok ? "paidTitle" : "unpaidTitle"); text("doneText", ok ? "paidText" : "unpaidText");
+    text("tRefLabel", "refLabel"); text("tKeepRef", "keepRef");
+    $("doneRef").textContent = back.ref; $("doneWhen").textContent = ""; $("doneSvc").textContent = "";
+    $("doneView").textContent = T("viewMine"); $("doneView").href = "/b/?ref=" + encodeURIComponent(back.ref);
+    $("doneAgain").textContent = T("another"); $("doneAgain").href = "/b/?s=" + encodeURIComponent(entry.slug || "");
+    $("doneAgain").hidden = !entry.slug;
+    show("vDone");
+  }
 
   function reloadSameDay() {
     var keep = S.day, from = S.dates[0] && S.dates[0].date;
@@ -489,6 +639,9 @@ button{font:inherit;color:inherit}
     $("stStore").textContent = r.store || "";
     $("stWhen").textContent = C.fmtWhen(r.start, lang);
     $("stSvc").textContent = [r.service, C.fmtDuration(r.duration, lang)].filter(Boolean).join(", ");
+    var dp = r.deposit && r.deposit.status && r.deposit.status !== "not_required" ? r.deposit : null;
+    $("stDep").hidden = !dp;
+    if (dp) $("stDep").textContent = T("dep_" + dp.status) + (dp.amount != null ? " " + C.fmtPrice(dp.amount, dp.currency || "MXN", lang) : "");
     if (r.phone) { $("stCall").hidden = false; $("stCall").textContent = T("call"); $("stCall").href = telHref(r.phone); }
     if (r.address) { $("stMap").hidden = false; $("stMap").textContent = T("map"); $("stMap").href = mapHref(r.address); }
     if (r.slug) { $("stAgain").hidden = false; $("stAgain").textContent = T("another"); $("stAgain").href = "/b/?s=" + encodeURIComponent(r.slug); }
@@ -505,7 +658,8 @@ button{font:inherit;color:inherit}
     };
   }
 
-  if (entry.ref) openStatus();
+  if (back) renderReturn();
+  else if (entry.ref) openStatus();
   else if (entry.slug) loadPage();
   else message("notFoundTitle", "notFoundText");
 })();
