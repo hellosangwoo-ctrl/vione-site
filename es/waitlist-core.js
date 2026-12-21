@@ -120,7 +120,8 @@
   }
 
   // INSERT en public.wa_waitlist con la llave publishable (rol anon).
-  // Prefer: resolution=ignore-duplicates → si el número ya estaba, PostgREST lo ignora y responde 201.
+  // Prefer: return=minimal → no usa ON CONFLICT (el rol anon solo tiene INSERT, sin SELECT).
+  // Si el número ya estaba, la restricción única responde 409 y aquí se trata como éxito.
   // Devuelve { ok, status, duplicate?, reason? }.
   function submitWaitlist(payload, fetchImpl, opts) {
     opts = opts || {};
@@ -136,7 +137,7 @@
             apikey: key,
             Authorization: "Bearer " + key,
             "Content-Type": "application/json",
-            Prefer: "resolution=ignore-duplicates,return=minimal"
+            Prefer: "return=minimal"
           },
           body: JSON.stringify(payload),
           keepalive: true

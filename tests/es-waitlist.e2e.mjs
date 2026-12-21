@@ -2,7 +2,7 @@
 // Ejecutar: node tests/es-waitlist.e2e.mjs   (requiere playwright-core; CHROME=binary opcional)
 //   SHOTS_DIR=deliverables/... node tests/es-waitlist.e2e.mjs
 // Verifica: copy y beneficio, formulario (validación es-MX, honeypot, envío al REST con Prefer
-// ignore-duplicates y llave publishable), UTM, pantalla de éxito, error de red y que en escritorio
+// return=minimal y llave publishable), UTM, pantalla de éxito, error de red y que en escritorio
 // no haya desborde horizontal. No manda nada a Supabase: intercepta la petición.
 import http from "node:http";
 import fs from "node:fs";
@@ -138,7 +138,7 @@ async function open(viewport = { width: 390, height: 844 }, { status = 201, url 
   assert.equal(r.method, "POST");
   assert.equal(r.headers["apikey"], "sb_publishable_JPdIb72UcP7lZfmOtFXflg_GFMh_0tT");
   assert.equal(r.headers["authorization"], "Bearer sb_publishable_JPdIb72UcP7lZfmOtFXflg_GFMh_0tT");
-  assert.equal(r.headers["prefer"], "resolution=ignore-duplicates,return=minimal");
+  assert.equal(r.headers["prefer"], "return=minimal");
   assert.equal(r.headers["content-type"], "application/json");
   assert.deepEqual(r.body, {
     salon_name: "Uñas Lupita",
