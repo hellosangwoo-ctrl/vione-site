@@ -55,9 +55,12 @@ test("validate: campos obligatorios, correo opcional, consentimiento", () => {
 test("parseUtm lee la URL, guarda lo que falta de la sesión y filtra basura", () => {
   const u = W.parseUtm("?utm_source=meta&utm_medium=paid&utm_campaign=mx_wa_coex&utm_content=angleA|B|C&utm_term=salon%20wa", null);
   assert.deepEqual(u, { utm_source: "meta", utm_medium: "paid", utm_campaign: "mx_wa_coex", utm_content: "angleA|B|C", utm_term: "salonwa" });
-  const u2 = W.parseUtm("?utm_campaign=nueva", u);
-  assert.equal(u2.utm_source, "meta", "conserva lo guardado");
-  assert.equal(u2.utm_campaign, "nueva", "la URL manda");
+  const u2 = W.parseUtm("", u);
+  assert.equal(u2.utm_source, "meta", "sin utm en la URL conserva lo guardado");
+  assert.equal(u2.utm_campaign, "mx_wa_coex");
+  const uNew = W.parseUtm("?utm_campaign=nueva", u);
+  assert.equal(uNew.utm_campaign, "nueva", "la URL manda");
+  assert.equal(uNew.utm_source, null, "campaña nueva en la URL reemplaza lo guardado, no lo mezcla");
   const u3 = W.parseUtm("", null);
   assert.deepEqual(u3, { utm_source: null, utm_medium: null, utm_campaign: null, utm_content: null, utm_term: null });
   assert.equal(W.hasUtm(u3), false);

@@ -74,15 +74,21 @@
     return s ? s.slice(0, LIMITS.utm) : null;
   }
 
-  // Lee utm_* de la URL y, si falta alguno, del objeto guardado antes (sessionStorage).
+  // Lee utm_* de la URL. Si la URL trae alguno, ese manda (campaña nueva reemplaza la guardada).
+  // Si la URL no trae ninguno, usa el objeto guardado antes (sessionStorage).
   // Devuelve las 5 llaves siempre; null cuando no hay valor.
   function parseUtm(search, stored) {
-    var src = stored && typeof stored === "object" ? stored : {};
     var sp = new URLSearchParams(search || "");
-    var out = {};
+    var fromUrl = {};
+    var anyUrl = false;
     UTM_KEYS.forEach(function (k) {
-      out[k] = sanitizeUtm(sp.get(k)) || sanitizeUtm(src[k]);
+      fromUrl[k] = sanitizeUtm(sp.get(k));
+      if (fromUrl[k]) anyUrl = true;
     });
+    if (anyUrl) return fromUrl;
+    var src = stored && typeof stored === "object" ? stored : {};
+    var out = {};
+    UTM_KEYS.forEach(function (k) { out[k] = sanitizeUtm(src[k]); });
     return out;
   }
 
