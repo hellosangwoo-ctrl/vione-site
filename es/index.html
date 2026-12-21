@@ -4,86 +4,432 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#FBF6F0">
-<title>OSEYO — Que tus clientas vuelvan</title>
-<meta name="description" content="App para salones de uñas, pestañas y belleza: fichas de clientas con fotos y notas, y un aviso cuando una clienta frecuente tarda en volver. Gratis hasta 10 clientas.">
+<title>OSEYO — No cambies tu WhatsApp, automatízalo</title>
+<meta name="description" content="Sigue usando tu mismo número y tus mismos chats. Oseyo se conecta a tu WhatsApp Business y envía por ti los recordatorios de cita y los mensajes para que tus clientas vuelvan. Lista de espera abierta.">
 <link rel="canonical" href="https://oseyo.app/es/">
 <link rel="alternate" hreflang="es-MX" href="https://oseyo.app/es/">
 <link rel="alternate" hreflang="ko" href="https://oseyo.app/">
+<link rel="alternate" hreflang="x-default" href="https://oseyo.app/">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_MX">
-<meta property="og:title" content="OSEYO — Que tus clientas vuelvan">
-<meta property="og:description" content="Te avisa cuando una clienta frecuente tarda en volver, para que le escribas por WhatsApp a tiempo.">
+<meta property="og:title" content="OSEYO — No cambies tu WhatsApp, automatízalo">
+<meta property="og:description" content="Sigue usando tu mismo número y tus mismos chats. Oseyo se conecta a tu WhatsApp Business y envía por ti los recordatorios de cita —con botón para confirmar o reagendar— y los mensajes para que tus clientas vuelvan. Lista de espera abierta.">
 <meta property="og:url" content="https://oseyo.app/es/">
 <meta property="og:image" content="https://oseyo.app/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OSEYO — No cambies tu WhatsApp, automatízalo">
+<meta name="twitter:description" content="Conecta tu WhatsApp Business a Oseyo y envía recordatorios con botón para confirmar o reagendar. Tu mismo número, tus mismos chats.">
 <style>
+:root{--bg:#FBF6F0;--ink:#2B1E16;--ink2:#4A3B2F;--mute:#6B5B4E;--faint:#8A7A6C;--line:#EFE6DC;--line2:#DCCFC3;--accent:#C4481A;--accent-soft:#FBEEE8;--accent-deep:#A83B13;--card:#fff;--radius:16px}
 *{box-sizing:border-box;margin:0}
-body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#FBF6F0;color:#2B1E16;line-height:1.5}
-main{max-width:460px;margin:0 auto;padding:40px 20px 32px}
-.hero{text-align:center}
-.hero img{width:88px;height:88px}
-h1{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-top:16px;line-height:1.2}
-.lead{font-size:17px;color:#4A3B2F;margin-top:12px}
-.btns{display:flex;flex-direction:column;gap:10px;margin-top:24px}
-.btn{display:block;padding:15px;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;text-align:center;background:#C4481A;color:#fff}
-.btn.ghost{background:#fff;color:#2B1E16;border:1px solid #E6DCD2}
-.price{font-size:14px;color:#6B5B4E;margin-top:12px;text-align:center}
-h2{font-size:19px;font-weight:800;margin:36px 0 12px}
-.card{background:#fff;border:1px solid #EFE6DC;border-radius:14px;padding:16px 18px;margin-bottom:10px}
-.card b{display:block;font-size:16px;margin-bottom:4px}
-.card p{font-size:15px;color:#4A3B2F}
-.example{background:#fff;border-radius:14px;padding:16px 18px;border:1px solid #EFE6DC;display:flex;gap:14px;align-items:center}
-.avatar{width:48px;height:48px;border-radius:24px;background:#F1E8DF;display:flex;align-items:center;justify-content:center;font-weight:700;color:#6B5B4E;flex-shrink:0}
-.example .wa{margin-left:auto;background:#FBEEE8;color:#A83B13;font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;flex-shrink:0}
-.small{font-size:13px;color:#6B5B4E}
-ol{padding-left:20px}
-ol li{margin-bottom:8px;font-size:15px}
-footer{margin-top:40px;font-size:12px;color:#9A8A7C;text-align:center}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+[hidden]{display:none!important}
+img{max-width:100%}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+.top{max-width:1040px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:.2px;color:var(--ink);text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:7px}
+.toplink{font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;padding:8px 12px;border:1px solid var(--line2);border-radius:999px;background:#fff;white-space:nowrap}
+
+.hero{max-width:760px;margin:0 auto;text-align:center;padding:20px 0 4px}
+.hero .logo{width:84px;height:84px}
+h1{font-size:clamp(30px,7vw,50px);font-weight:800;letter-spacing:-.8px;line-height:1.13;margin-top:16px}
+h1 .hl{color:var(--accent)}
+.lead{font-size:clamp(16.5px,2.2vw,19px);color:var(--ink2);margin:16px auto 0;max-width:640px}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:24px;align-items:center}
+.btn{display:block;width:100%;max-width:440px;padding:16px 18px;border-radius:14px;border:0;font-family:inherit;font-size:17px;font-weight:800;line-height:1.25;text-decoration:none;text-align:center;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(196,72,26,.22);transition:transform .08s ease,background .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid rgba(196,72,26,.35);outline-offset:2px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2);font-size:15px;font-weight:700;box-shadow:none;padding:13px 14px}
+.btn[disabled]{opacity:.65;cursor:progress}
+.cta-note{font-size:14px;color:var(--mute);margin-top:2px;max-width:440px}
+.price{font-size:14px;color:var(--mute);margin-top:14px}
+.stores{margin-top:26px}
+.stores-label{display:block;font-size:13px;color:var(--faint);margin-bottom:10px}
+.store-btns{display:flex;flex-direction:column;gap:8px;align-items:center}
+.store-btns .btn{max-width:320px}
+
+section{margin-top:52px}
+h2{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.4px;text-align:center;margin-bottom:18px}
+.cards3{list-style:none;padding:0;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card .num{display:inline-flex;width:28px;height:28px;border-radius:14px;background:var(--accent-soft);color:var(--accent-deep);align-items:center;justify-content:center;font-weight:800;font-size:14px;margin-bottom:10px}
+.card h3{font-size:17px;font-weight:800;line-height:1.3;margin-bottom:6px}
+.card p{font-size:15px;color:var(--ink2)}
+
+.preview .phone{max-width:400px;margin:0 auto;background:#E6DED5;border-radius:22px;padding:10px;box-shadow:0 14px 34px rgba(43,30,22,.14)}
+.wa-top{display:flex;align-items:center;gap:10px;background:#075E54;color:#fff;border-radius:14px;padding:10px 12px}
+.wa-avatar{width:34px;height:34px;border-radius:17px;background:#25D366;color:#053B34;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.wa-top b{display:block;font-size:14px;line-height:1.2}
+.wa-top small{display:block;font-size:11px;opacity:.8;line-height:1.3}
+.wa-top .tag{margin-left:auto;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.wa-body{padding:14px 2px 4px}
+.bubble{background:#fff;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:15px;color:#1F2C33;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.wa-btns{display:flex;gap:8px;margin-top:10px}
+.wa-btn{flex:1;text-align:center;border-radius:10px;padding:10px 6px;font-size:14px;font-weight:700;color:#0B7A6A;background:#F1F8F6;border:1px solid #CFE8E2}
+.preview-note{font-size:13px;color:var(--faint);text-align:center;margin-top:10px}
+.trust{max-width:560px;margin:14px auto 0;text-align:center;font-size:16px;font-weight:600}
+
+.waitlist{scroll-margin-top:14px}
+.wl-card{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px 22px;box-shadow:0 12px 32px rgba(43,30,22,.07)}
+.wl-card h2{font-size:24px;margin-bottom:6px}
+.wl-lead{font-size:15px;color:var(--mute);text-align:center}
+.field{margin-top:16px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.opt{font-weight:400;color:var(--faint)}
+input[type=text],input[type=tel],input[type=email]{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:#FFFDFB;border:1px solid var(--line2);border-radius:12px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none}
+input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(196,72,26,.15)}
+input[aria-invalid=true]{border-color:#B3261E;background:#FFF8F7}
+.phone-row{display:flex;align-items:stretch}
+.dial{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line2);border-right:0;border-radius:12px 0 0 12px;background:#F7F1EA;font-weight:800;color:var(--ink2);font-size:16px;flex-shrink:0}
+.phone-row input{border-radius:0 12px 12px 0;min-width:0;flex:1}
+.hint{font-size:12.5px;color:var(--faint);margin-top:6px;line-height:1.45}
+.err{font-size:13px;font-weight:700;color:#B3261E;margin-top:6px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14.5px;cursor:pointer;line-height:1.45}
+.check input{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
+.check small{display:block;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:2px}
+.check a{font-weight:700}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn.submit{margin:20px auto 0;max-width:none}
+.privacy-note{font-size:12.5px;color:var(--faint);text-align:center;margin-top:10px;line-height:1.5}
+.form-error{margin-top:12px;background:#FDEBE8;border:1px solid #F3C2BB;color:#8C1D18;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.45}
+.form-error a{color:#8C1D18;font-weight:700}
+.done{text-align:center;padding:6px 2px 2px;outline:none}
+.check-ic{width:54px;height:54px;border-radius:27px;background:#E7F6EC;color:#1E7A3E;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;margin:0 auto 12px}
+.done h3{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.done p{font-size:15px;color:var(--ink2);margin-top:8px}
+.done .small{font-size:13.5px;color:var(--mute);margin-top:14px}
+.done .store-btns{margin-top:10px}
+
+.faq{max-width:640px;margin-left:auto;margin-right:auto}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.faq summary{cursor:pointer;padding:16px 18px;font-weight:800;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:21px;color:var(--accent);font-weight:700;line-height:1;flex-shrink:0}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 18px 16px;font-size:15px;color:var(--ink2)}
+
+.more{margin-top:52px}
+footer{margin-top:52px;padding-bottom:36px;text-align:center;font-size:12.5px;color:#9A8A7C}
 footer a{color:inherit}
+.foot-note{margin:8px auto 0;max-width:600px;font-size:11.5px;line-height:1.55}
+
+@media (min-width:600px){
+  .store-btns{flex-direction:row;justify-content:center}
+  .store-btns .btn{flex:1}
+  .hero{padding-top:34px}
+}
+@media (min-width:820px){
+  .cards3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{padding:22px 20px}
+  section{margin-top:64px}
+  .wl-card{padding:32px 30px 28px}
+  .btn:hover{background:#B23F16}
+  .btn.ghost:hover{background:#FBF6F0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
-<main>
+<header class="top">
+  <a class="brand" href="/es/"><img src="/assets/img/app-icon.svg" alt="">OSEYO</a>
+  <a class="toplink" href="#lista-de-espera">Lista de espera</a>
+</header>
+
+<main class="wrap">
   <section class="hero">
-    <img src="/assets/img/app-icon.svg" alt="OSEYO">
-    <h1>Que tus clientas vuelvan</h1>
-    <p class="lead">OSEYO te avisa cuando una clienta frecuente tarda en volver, para que le escribas por WhatsApp a tiempo.</p>
+    <img class="logo" src="/assets/img/app-icon.svg" alt="OSEYO" width="84" height="84">
+    <h1>No cambies tu WhatsApp. <span class="hl">Automatízalo con Oseyo.</span></h1>
+    <p class="lead">Sigue usando tu mismo número y tus mismos chats. Oseyo se conecta a tu WhatsApp Business y envía por ti los recordatorios de cita —con botón para confirmar o reagendar— y los mensajes para que tus clientas vuelvan.</p>
     <div class="btns">
-      <a class="btn" href="https://play.google.com/store/apps/details?id=com.rigidpointadvisory.vioneapp&amp;hl=es_MX&amp;utm_source=oseyo_es&amp;utm_medium=landing">Descargar en Google Play</a>
-      <a class="btn ghost" href="https://apps.apple.com/mx/app/id6774170446">Descargar en App Store</a>
+      <a class="btn" id="ctaWaitlist" href="#lista-de-espera">Quiero conectar mi WhatsApp</a>
+      <p class="cta-note">Estamos abriendo lugares poco a poco. Déjanos tu número y te avisamos cuando te toque.</p>
     </div>
-    <p class="price">Gratis hasta 10 clientas. Prueba Pro gratis un mes. Sin comisión por clienta.</p>
+    <p class="price">Gratis hasta 10 clientas. La conexión con WhatsApp está en lista de espera.</p>
+    <div class="stores">
+      <span class="stores-label">Mientras tanto, descarga Oseyo y empieza hoy:</span>
+      <div class="store-btns">
+        <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.rigidpointadvisory.vioneapp&amp;hl=es_MX&amp;utm_source=oseyo_es&amp;utm_medium=landing">Descargar gratis para Android</a>
+        <a class="btn ghost" href="https://apps.apple.com/mx/app/id6774170446">Descargar gratis para iPhone</a>
+      </div>
+    </div>
   </section>
 
-  <h2>Así se ve</h2>
-  <div class="example">
-    <div class="avatar" aria-hidden="true">L</div>
-    <div>
-      <b>Lupita</b>
-      <div class="small">Venía cada 3 semanas a su relleno. Ya van 6.</div>
+  <section class="benefits" aria-labelledby="benefits-h">
+    <h2 id="benefits-h">Lo que Oseyo hace por ti</h2>
+    <ul class="cards3">
+      <li class="card">
+        <span class="num" aria-hidden="true">1</span>
+        <h3>Tu número de siempre</h3>
+        <p>No cambias de número ni pierdes tus contactos. Tus clientas te siguen escribiendo al mismo chat de siempre.</p>
+      </li>
+      <li class="card">
+        <span class="num" aria-hidden="true">2</span>
+        <h3>Confirmar o reagendar con un toque</h3>
+        <p>La clienta toca el botón en el recordatorio y su cita se actualiza sola en tu agenda.</p>
+      </li>
+      <li class="card">
+        <span class="num" aria-hidden="true">3</span>
+        <h3>Clientas que no vuelven, recuperadas</h3>
+        <p>Oseyo detecta a quien se está tardando y le manda un mensaje con tu tono, solo a clientas que aceptaron recibirlo.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="preview" aria-labelledby="preview-h">
+    <h2 id="preview-h">Así se ve en tu WhatsApp</h2>
+    <div class="phone" role="img" aria-label="Ejemplo de recordatorio de cita en WhatsApp Business con los botones Confirmar y Reagendar">
+      <div class="wa-top">
+        <span class="wa-avatar" aria-hidden="true">U</span>
+        <div><b>Uñas Lupita</b><small>WhatsApp Business</small></div>
+        <span class="tag">Ejemplo</span>
+      </div>
+      <div class="wa-body">
+        <div class="bubble">
+          <p>Hola Lucía, te recordamos tu cita mañana a las 10:00 en Uñas Lupita. ¿Nos confirmas o prefieres otro horario?</p>
+          <div class="wa-btns" aria-hidden="true">
+            <span class="wa-btn">Confirmar</span>
+            <span class="wa-btn">Reagendar</span>
+          </div>
+        </div>
+      </div>
     </div>
-    <span class="wa">WhatsApp</span>
-  </div>
+    <p class="preview-note">Ejemplo ilustrativo. La conexión con WhatsApp está en lista de espera.</p>
+    <p class="trust">Tú sigues contestando tus chats en la app de WhatsApp como siempre. Oseyo solo manda los avisos que antes escribías a mano.</p>
+  </section>
 
-  <h2>Qué hace OSEYO</h2>
-  <div class="card"><b>Fichas de clientas</b><p>Fotos de cada trabajo, notas (tono, forma, alergias) y todas sus visitas en tu celular.</p></div>
-  <div class="card"><b>Aviso de clienta que no vuelve</b><p>Aprende cada cuánto viene cada clienta y te avisa cuando se está tardando.</p></div>
-  <div class="card"><b>Agenda de citas</b><p>Tus citas del día en un solo lugar, en vez de entre DMs, WhatsApp y una libreta.</p></div>
-  <div class="card"><b>Tus clientas son tuyas</b><p>No es un marketplace: no cobramos comisión por clienta nueva ni mostramos a tus clientas otros salones.</p></div>
+  <section id="lista-de-espera" class="waitlist" aria-labelledby="waitlist-h">
+    <div class="wl-card">
+      <h2 id="waitlist-h">Lista de espera</h2>
+      <p class="wl-lead">Estamos abriendo lugares poco a poco. Déjanos tu número y te avisamos cuando te toque.</p>
 
-  <h2>Empieza en 3 pasos</h2>
-  <ol>
-    <li>Descarga OSEYO y crea tu salón.</li>
-    <li>Agrega a tus clientas frecuentes (con 10 ya ves los avisos).</li>
-    <li>Cuando una tarde en volver, escríbele con un toque.</li>
-  </ol>
+      <form id="wlForm" novalidate>
+        <div class="field">
+          <label for="wlSalon">Nombre de tu salón <span aria-hidden="true">*</span></label>
+          <input id="wlSalon" name="salon_name" type="text" maxlength="120" autocomplete="organization" placeholder="Ej. Uñas Lupita" required aria-describedby="wlSalonErr">
+          <p class="err" id="wlSalonErr" hidden></p>
+        </div>
 
-  <div class="btns">
-    <a class="btn" href="https://play.google.com/store/apps/details?id=com.rigidpointadvisory.vioneapp&amp;hl=es_MX&amp;utm_source=oseyo_es&amp;utm_medium=landing_bottom">Empieza gratis</a>
-  </div>
+        <div class="field">
+          <label for="wlPhone">Número de WhatsApp <span aria-hidden="true">*</span></label>
+          <div class="phone-row">
+            <span class="dial" aria-hidden="true">+52</span>
+            <input id="wlPhone" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="55 1234 5678" maxlength="20" required aria-describedby="wlPhoneHint wlPhoneErr">
+          </div>
+          <p class="hint" id="wlPhoneHint">Solo números de México (+52). Escribe los 10 dígitos; si quieres, escríbelo con lada +52.</p>
+          <p class="err" id="wlPhoneErr" hidden></p>
+        </div>
 
-  <footer>Rigid Point Advisory&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://hellosangwoo-ctrl.github.io/vione-legal/privacy-policy.html">Aviso de privacidad</a></footer>
+        <div class="field">
+          <label for="wlCity">Ciudad <span class="opt">(opcional)</span></label>
+          <input id="wlCity" name="city" type="text" maxlength="80" autocomplete="address-level2" placeholder="Ej. CDMX, Guadalajara, Monterrey" aria-describedby="wlCityErr">
+          <p class="err" id="wlCityErr" hidden></p>
+        </div>
+
+        <label class="check" for="wlBusiness">
+          <input id="wlBusiness" name="uses_whatsapp_business" type="checkbox">
+          <span><b>Con este número ya uso la app de WhatsApp Business.</b>
+            <small>Es la app de WhatsApp Business (no el WhatsApp normal). La vas a necesitar para conectar tu número cuando salga tu lugar. Si todavía no la usas, deja la casilla vacía.</small></span>
+        </label>
+
+        <div class="field">
+          <label for="wlEmail">Correo electrónico <span class="opt">(opcional)</span></label>
+          <input id="wlEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="nombre@correo.com" aria-describedby="wlEmailErr">
+          <p class="err" id="wlEmailErr" hidden></p>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="wlWebsite">No llenes este campo</label>
+          <input id="wlWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="check" for="wlConsent">
+          <input id="wlConsent" name="consent" type="checkbox" required aria-describedby="wlConsentErr">
+          <span>Acepto que Oseyo me contacte por WhatsApp o correo sobre la lista de espera. Consulta el <a href="https://hellosangwoo-ctrl.github.io/vione-legal/privacy-policy.html" target="_blank" rel="noopener">Aviso de privacidad</a>.</span>
+        </label>
+        <p class="err" id="wlConsentErr" hidden></p>
+
+        <button class="btn submit" id="wlSubmit" type="submit">Quiero conectar mi WhatsApp</button>
+        <p class="privacy-note">Usamos tu número y tu correo solo para avisarte cuando haya lugar para tu salón. No te pedimos contraseñas ni acceso a tus chats.</p>
+        <p class="form-error" id="wlFormErr" role="alert" hidden>No pudimos guardar tus datos ahora. Inténtalo de nuevo en un momento. Si sigue fallando, escríbenos a <a href="mailto:hellosangwoo@gmail.com">hellosangwoo@gmail.com</a>.</p>
+        <noscript><p class="form-error">Para anotarte en la lista de espera activa JavaScript, o escríbenos a <a href="mailto:hellosangwoo@gmail.com">hellosangwoo@gmail.com</a>.</p></noscript>
+      </form>
+
+      <div class="done" id="wlDone" hidden tabindex="-1" role="status">
+        <div class="check-ic" aria-hidden="true">✓</div>
+        <h3>¡Listo! Ya estás en la lista.</h3>
+        <p id="wlDoneMsg">Te escribiremos por WhatsApp cuando haya lugar para tu salón.</p>
+        <p class="small">Mientras tanto, puedes descargar Oseyo gratis y empezar con tus fichas y tu agenda.</p>
+        <div class="store-btns">
+          <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.rigidpointadvisory.vioneapp&amp;hl=es_MX&amp;utm_source=oseyo_es&amp;utm_medium=waitlist_done">Descargar gratis para Android</a>
+          <a class="btn ghost" href="https://apps.apple.com/mx/app/id6774170446">Descargar gratis para iPhone</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Preguntas frecuentes</h2>
+    <details>
+      <summary>¿Necesito cambiar de número?</summary>
+      <p>No. Conectas tu número de WhatsApp Business actual; tus clientas te siguen escribiendo al mismo chat.</p>
+    </details>
+    <details>
+      <summary>¿Puedo seguir usando WhatsApp en mi celular?</summary>
+      <p>Sí. Seguirás viendo y contestando tus conversaciones en la app de WhatsApp Business.</p>
+    </details>
+    <details>
+      <summary>¿Cuándo puedo conectarlo?</summary>
+      <p>Estamos abriendo la conexión por grupos. Regístrate y te avisamos en cuanto haya lugar para tu salón.</p>
+    </details>
+  </section>
+
+  <section class="more" aria-labelledby="more-h">
+    <h2 id="more-h">Además, Oseyo ya incluye</h2>
+    <ul class="cards3">
+      <li class="card">
+        <h3>Fichas de clientas</h3>
+        <p>Fotos de cada trabajo, notas (tono, forma, alergias) y todas sus visitas en tu celular.</p>
+      </li>
+      <li class="card">
+        <h3>Agenda de citas</h3>
+        <p>Tus citas del día en un solo lugar, en vez de entre DMs, WhatsApp y una libreta.</p>
+      </li>
+      <li class="card">
+        <h3>Tus clientas son tuyas</h3>
+        <p>No es un marketplace: no cobramos comisión por clienta nueva ni mostramos a tus clientas otros salones.</p>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Rigid Point Advisory&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://hellosangwoo-ctrl.github.io/vione-legal/privacy-policy.html">Aviso de privacidad</a></p>
+    <p class="foot-note">OSEYO no está afiliado ni avalado por Meta. WhatsApp es una marca de Meta Platforms, Inc. La conexión con WhatsApp Business está en lista de espera.</p>
+  </footer>
 </main>
+
+<script src="/es/waitlist-core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = window.OseyoWaitlist;
+  if (!W) return;
+
+  var UTM_STORE = "oseyo_wl_utm";
+  var stored = null;
+  try { stored = JSON.parse(sessionStorage.getItem(UTM_STORE) || "null"); } catch (e) { stored = null; }
+  var utm = W.parseUtm(location.search || "", stored);
+  try { if (W.hasUtm(utm)) sessionStorage.setItem(UTM_STORE, JSON.stringify(utm)); } catch (e) {}
+
+  var form = document.getElementById("wlForm");
+  var done = document.getElementById("wlDone");
+  var btn = document.getElementById("wlSubmit");
+  var formErr = document.getElementById("wlFormErr");
+  var fields = {
+    salon_name: { el: document.getElementById("wlSalon"), err: document.getElementById("wlSalonErr") },
+    whatsapp: { el: document.getElementById("wlPhone"), err: document.getElementById("wlPhoneErr") },
+    city: { el: document.getElementById("wlCity"), err: document.getElementById("wlCityErr") },
+    email: { el: document.getElementById("wlEmail"), err: document.getElementById("wlEmailErr") },
+    consent: { el: document.getElementById("wlConsent"), err: document.getElementById("wlConsentErr") }
+  };
+  var fieldOrder = ["salon_name", "whatsapp", "email", "city", "consent"];
+
+  function clearErrors() {
+    fieldOrder.forEach(function (k) {
+      fields[k].err.hidden = true;
+      fields[k].err.textContent = "";
+      fields[k].el.removeAttribute("aria-invalid");
+    });
+    formErr.hidden = true;
+  }
+
+  function showErrors(errs) {
+    fieldOrder.forEach(function (k) {
+      var msg = errs[k];
+      if (!msg) return;
+      fields[k].err.textContent = msg;
+      fields[k].err.hidden = false;
+      fields[k].el.setAttribute("aria-invalid", "true");
+    });
+  }
+
+  function showDone(phone) {
+    form.hidden = true;
+    done.hidden = false;
+    if (phone) {
+      document.getElementById("wlDoneMsg").textContent =
+        "Te escribiremos al " + W.formatPhoneMX(phone) + " cuando haya lugar para tu salón.";
+    }
+    done.focus();
+    try { done.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { done.scrollIntoView(); }
+  }
+
+  fieldOrder.forEach(function (k) {
+    var el = fields[k].el;
+    var ev = el.type === "checkbox" ? "change" : "input";
+    el.addEventListener(ev, function () {
+      if (fields[k].err.hidden) return;
+      fields[k].err.hidden = true;
+      fields[k].err.textContent = "";
+      el.removeAttribute("aria-invalid");
+    });
+  });
+
+  var cta = document.getElementById("ctaWaitlist");
+  if (cta) cta.addEventListener("click", function () {
+    setTimeout(function () {
+      try { document.getElementById("wlSalon").focus({ preventScroll: true }); } catch (e) {}
+    }, 450);
+  });
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    clearErrors();
+
+    // Botón trampa: si un bot lo llenó, no se manda nada.
+    if (document.getElementById("wlWebsite").value) { showDone(null); return; }
+
+    var data = {
+      salon_name: fields.salon_name.el.value,
+      whatsapp: fields.whatsapp.el.value,
+      city: fields.city.el.value,
+      email: fields.email.el.value,
+      uses_whatsapp_business: document.getElementById("wlBusiness").checked,
+      consent: fields.consent.el.checked
+    };
+
+    var errs = W.validate(data);
+    showErrors(errs);
+    var firstBad = fieldOrder.filter(function (k) { return errs[k]; })[0];
+    if (firstBad) {
+      try { fields[firstBad].el.focus(); } catch (e) {}
+      return;
+    }
+
+    var payload = W.buildPayload(data, {
+      locale: navigator.language || "es-MX",
+      page_url: location.href,
+      referrer: document.referrer || "",
+      utm: utm
+    });
+
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Enviando…";
+
+    W.submitWaitlist(payload).then(function (r) {
+      btn.disabled = false;
+      btn.textContent = label;
+      if (r.ok) showDone(payload.whatsapp_number);
+      else formErr.hidden = false;
+    });
+  });
+})();
+</script>
 </body>
 </html>
