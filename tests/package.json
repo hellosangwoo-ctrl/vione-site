@@ -1,0 +1,12 @@
+{
+  "name": "vione-site-tests",
+  "private": true,
+  "description": "Auditoría de la página es-MX y prueba del formulario de lista de espera (oseyo.app/es/)",
+  "scripts": {
+    "test": "node --test es-audit.mjs waitlist-core.test.mjs",
+    "e2e": "SHOTS_DIR=${SHOTS_DIR:-/tmp/es-waitlist-shots} node es-waitlist.e2e.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
