@@ -102,7 +102,7 @@ test("buildPayload: columnas de wa_waitlist, nulos donde aplica", () => {
   assert.ok(!("id" in min) && !("status" in min) && !("created_at" in min), "el cliente no manda columnas protegidas");
 });
 
-test("submitWaitlist: POST a wa_waitlist con llave publishable y Prefer ignore-duplicates", async () => {
+test("submitWaitlist: POST a wa_waitlist con llave publishable y Prefer return=minimal", async () => {
   let seen = null;
   const fakeFetch = async (url, init) => {
     seen = { url, init };
@@ -116,7 +116,8 @@ test("submitWaitlist: POST a wa_waitlist con llave publishable y Prefer ignore-d
   assert.equal(seen.init.headers.apikey, W.PUBLISHABLE_KEY);
   assert.equal(seen.init.headers.Authorization, "Bearer " + W.PUBLISHABLE_KEY);
   assert.equal(seen.init.headers["Content-Type"], "application/json");
-  assert.equal(seen.init.headers.Prefer, "resolution=ignore-duplicates,return=minimal");
+  assert.equal(seen.init.headers.Prefer, "return=minimal");
+  assert.ok(!/resolution=ignore-duplicates/.test(seen.init.headers.Prefer), "anon no tiene SELECT: no debe forzar ON CONFLICT");
   assert.equal(seen.init.body, JSON.stringify(payload));
   assert.ok(W.PUBLISHABLE_KEY.startsWith("sb_publishable_"));
   assert.ok(!/service_role|eyJhbGciOi/i.test(W.PUBLISHABLE_KEY));
