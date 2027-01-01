@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="format-detection" content="telephone=no">
+<title>손님 등록 — 오셔요</title>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#17191C;--sub:#4A5059;--mute:#6B727C;--line:#D5D9DE;--fill:#EEF0F2;--accent:#C4481A;--err:#B42318}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink)}
+body{font-family:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%;line-height:1.5}
+main{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1D5FD1;outline-offset:2px}
+.top{padding:32px 20px 4px}
+.top h1{margin:0;font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.top p{margin:8px 0 0;color:var(--sub);font-size:17px}
+form{padding:20px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;height:54px;padding:0 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--ink)}
+[aria-invalid="true"]{border-color:var(--err)!important}
+.err{margin-top:6px;font-size:15px;color:var(--err)}
+.agree{border-top:1px solid var(--fill);padding:14px 0}
+.agree label{display:flex;gap:12px;align-items:flex-start;font-size:17px;cursor:pointer}
+.agree input{width:24px;height:24px;margin:1px 0 0;flex-shrink:0;accent-color:var(--ink)}
+.agree .tag{color:var(--mute);font-size:15px}
+.agree details{margin:6px 0 0 36px;font-size:15px;color:var(--sub)}
+.agree summary{color:var(--mute);cursor:pointer;min-height:28px;text-decoration:underline;list-style:none}
+.agree summary::-webkit-details-marker{display:none}
+.agree ul{margin:6px 0 0;padding:12px 14px;list-style:none;background:var(--fill);border-radius:12px;display:flex;flex-direction:column;gap:6px}
+.agree ul a{color:var(--ink)}
+.small{margin:4px 0 16px;font-size:15px;color:var(--mute)}
+.btn{width:100%;min-height:54px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--fill);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px;gap:10px;color:var(--sub);font-size:17px}
+.center h1{margin:0;font-size:28px;font-weight:700;color:var(--ink)}
+.center p{margin:0}
+.center .btn{max-width:280px;margin-top:12px}
+#vPrint{padding:24px 20px;text-align:center}
+#poster{width:100%;max-width:420px;border:1px solid var(--line);display:block;margin:0 auto 16px}
+.two{display:flex;gap:8px;max-width:420px;margin:0 auto}
+@media print{@page{size:A5;margin:0}.two{display:none}main{max-width:none;min-height:0}#vPrint{padding:0}#poster{max-width:none;width:100%;border:0;margin:0}}
+</style>
+</head>
+<body>
+<main>
+  <section id="vLoad" class="center" aria-live="polite"><p>…</p></section>
+
+  <section id="vForm" hidden>
+    <div class="top"><h1 id="store"></h1><p id="lead"></p></div>
+    <form id="form" novalidate>
+      <div class="field"><label for="fName" id="tName"></label><input id="fName" name="name" autocomplete="name" maxlength="30" aria-describedby="eName"><div class="err" id="eName" role="alert" hidden></div></div>
+      <div class="field"><label for="fPhone" id="tPhone"></label><input id="fPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="ePhone"><div class="err" id="ePhone" role="alert" hidden></div></div>
+      <div class="agree"><label><input type="checkbox" id="fPrivacy" aria-describedby="ePrivacy"><span><span id="tPrivacy"></span> <span class="tag" id="tReq"></span></span></label>
+        <details><summary id="tMore1"></summary><ul id="notice"></ul></details><div class="err" id="ePrivacy" role="alert" hidden></div></div>
+      <div class="agree"><label><input type="checkbox" id="fMarketing"><span><span id="tMarketing"></span> <span class="tag" id="tOpt"></span></span></label>
+        <details><summary id="tMore2"></summary><ul id="noticeM"></ul></details></div>
+      <p class="small" id="tUnder14"></p>
+      <div class="err" id="eSend" role="alert" hidden style="margin:0 0 10px"></div>
+      <button class="btn" id="submit" type="submit"></button>
+    </form>
+  </section>
+
+  <section id="vDone" class="center" role="status" hidden><h1 id="doneTitle"></h1><p id="doneText"></p><p id="doneRes" style="font-size:15px;color:var(--mute)"></p></section>
+  <section id="vMsg" class="center" hidden><h1 id="msgTitle"></h1><p id="msgText"></p><button class="btn sec" id="msgRetry" type="button" hidden></button></section>
+
+  <!-- 원장님이 앱에서 여는 인쇄용 화면 -->
+  <section id="vPrint" hidden><canvas id="poster" width="1240" height="1748"></canvas><div class="two"><button class="btn" id="pPrint" type="button"></button><button class="btn sec" id="pSave" type="button"></button></div></section>
+</main>
+<script src="checkin-core.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.CheckinCore;
+  var SUPABASE_URL = "https://awnumaschuictuclucmt.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_JPdIb72UcP7lZfmOtFXflg_GFMh_0tT"; // 공개용 키. 이 페이지가 부르는 것은 public_checkin_* 함수뿐
+  var $ = function (id) { return document.getElementById(id); };
+  var lang = C.pickLang(navigator.languages || [navigator.language]);
+  var entry = C.parseEntry(location.href), store = null, rid = null, busy = false;
+  document.documentElement.lang = lang;
+  var T = function (k, v) { return C.t(lang, k, Object.assign({ store: store ? store.name : "" }, v || {})); };
+  function show(id) { ["vLoad", "vForm", "vDone", "vMsg", "vPrint"].forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+
+  function rpc(fn, args) {
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST", headers: { apikey: SUPABASE_KEY, authorization: "Bearer " + SUPABASE_KEY, "content-type": "application/json" },
+      body: JSON.stringify(args), signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error("rpc " + r.status); return r.json(); },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+  function message(a, b, retry) {
+    $("msgTitle").textContent = T(a); $("msgText").textContent = T(b);
+    $("msgRetry").hidden = !retry; if (retry) { $("msgRetry").textContent = T("retry"); $("msgRetry").onclick = retry; }
+    show("vMsg");
+  }
+  function list(id, items, link) {
+    var ul = $(id); ul.textContent = "";
+    items.forEach(function (s) { var li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+    if (link) { var li = document.createElement("li"), a = document.createElement("a"); a.href = C.PRIVACY_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = T("policy"); li.appendChild(a); ul.appendChild(li); }
+  }
+
+  function load() {
+    if (!entry.token) return message("nfTitle", "nfText");
+    show("vLoad");
+    rpc("public_checkin_page", { p_token: entry.token }).then(function (r) {
+      if (!r || !r.ok) return message("nfTitle", "nfText");
+      store = r.store; entry.print ? renderPrint() : render();
+    }).catch(function () { message("errTitle", "errText", load); });
+  }
+
+  function render() {
+    document.title = store.name + " " + T("title");
+    $("store").textContent = store.name; $("lead").textContent = T("lead");
+    $("tName").textContent = T("name"); $("tPhone").textContent = T("phone");
+    if (store.country === "KR") $("fPhone").placeholder = "010-0000-0000";
+    $("tPrivacy").textContent = T("privacy"); $("tReq").textContent = "(" + T("required") + ")";
+    $("tMarketing").textContent = T("marketing"); $("tOpt").textContent = "(" + T("optional") + ")";
+    $("tMore1").textContent = $("tMore2").textContent = T("more");
+    list("notice", C.lines(lang, "n", store), true); list("noticeM", C.lines(lang, "m", store));
+    $("tUnder14").textContent = T("under14"); $("submit").textContent = T("submit");
+    show("vForm");
+  }
+  function setErr(id, input, key) { $(id).hidden = !key; $(id).textContent = key ? T(key) : ""; if (input) $(input).setAttribute("aria-invalid", key ? "true" : "false"); }
+
+  $("fPhone").addEventListener("input", function () {
+    if (!store || store.country !== "KR") return;
+    var el = $("fPhone"); if (el.selectionStart !== el.value.length) return;   // 가운데를 고치는 중이면 건드리지 않는다
+    el.value = C.formatPhoneKR(el.value);
+  });
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault(); if (busy) return;
+    var f = { name: $("fName").value, phone: $("fPhone").value, privacy: $("fPrivacy").checked, marketing: $("fMarketing").checked };
+    var e = C.validate(f, store.country);
+    setErr("eName", "fName", e.name); setErr("ePhone", "fPhone", e.phone); setErr("ePrivacy", "fPrivacy", e.privacy); setErr("eSend", null, null);
+    if (e.name || e.phone || e.privacy) { $(e.name ? "fName" : e.phone ? "fPhone" : "fPrivacy").focus(); return; }
+    busy = true; $("submit").disabled = true; $("submit").textContent = T("sending");
+    rid = rid || C.requestId();   // 다시 눌러도 한 번만 등록된다
+    rpc("public_checkin_submit", { p_token: entry.token, p_name: f.name.trim(), p_phone: f.phone, p_privacy: f.privacy, p_marketing: f.marketing,
+      p_request_id: rid, p_notice_version: C.NOTICE_VERSION, p_lang: lang }).then(function (r) {
+      if (r && r.ok) {
+        $("doneTitle").textContent = T("doneTitle"); $("doneText").textContent = T("doneText");
+        $("doneRes").textContent = f.marketing ? T("resYes", { date: C.fmtDate(new Date(), lang) }) : T("resNo");
+        $("form").reset(); show("vDone"); return;
+      }
+      rid = null;
+      var code = r && r.error;
+      if (code === "not_found") return message("nfTitle", "nfText");
+      if (code === "bad_name") setErr("eName", "fName", "errName");
+      else if (code === "bad_phone") setErr("ePhone", "fPhone", "errPhone");
+      else setErr("eSend", null, code === "busy" ? "errBusy" : "errSend");
+    }).catch(function () { setErr("eSend", null, "errSend"); })
+      .then(function () { busy = false; $("submit").disabled = false; $("submit").textContent = T("submit"); });
+  });
+
+  // ── 인쇄용: A5 한 장(148 x 210mm, 1240 x 1748px) ──
+  function wrap(g, s, max) {
+    var out = [], cur = "";
+    s.split(" ").forEach(function (w) {
+      if (g.measureText(w).width > max) { w.split("").forEach(function (ch) { if (g.measureText(cur + ch).width > max) { out.push(cur); cur = ""; } cur += ch; }); return; }
+      var n = cur ? cur + " " + w : w; if (g.measureText(n).width > max) { out.push(cur); cur = w; } else cur = n;
+    });
+    if (cur) out.push(cur); return out;
+  }
+  function drawPoster() {
+    var cv = $("poster"), g = cv.getContext("2d"), W = cv.width, H = cv.height, font = getComputedStyle(document.body).fontFamily;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.textAlign = "center"; g.fillStyle = "#17191C";
+    var size = 92, ls; do { g.font = "700 " + size + "px " + font; ls = wrap(g, T("printTitle"), W - 200); size -= 6; } while (ls.length > 2 && size > 40);
+    var y = 230; ls.forEach(function (l) { g.fillText(l, W / 2, y); y += size * 1.35; });
+    var q = window.qrcode(0, "M"); q.addData(C.pageUrl(entry.token)); q.make();
+    var n = q.getModuleCount(), cell = Math.floor(760 / n), side = cell * n, x0 = Math.round((W - side) / 2), y0 = 520;
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(x0 + c * cell, y0 + r * cell, cell, cell);
+    g.fillStyle = "#4A5059"; g.font = "500 52px " + font; y = y0 + side + 140;
+    T("printText").split("\n").forEach(function (part) { wrap(g, part, W - 200).forEach(function (l) { g.fillText(l, W / 2, y); y += 74; }); });
+    g.fillStyle = "#6B727C"; g.font = "500 34px " + font; g.fillText(lang === "ko" ? "오셔요" : "OSEYO", W / 2, H - 90);
+  }
+  function renderPrint() {
+    document.title = T("printTitle"); $("pPrint").textContent = T("printBtn"); $("pSave").textContent = T("saveBtn");
+    show("vPrint"); drawPoster();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawPoster);
+    $("pPrint").onclick = function () { window.print(); };
+    $("pSave").onclick = function () {
+      $("poster").toBlob(function (b) {
+        var file; try { file = new File([b], "oseyo-qr.png", { type: "image/png" }); } catch (e) { file = null; }
+        // 휴대폰에서는 공유 창에서 사진첩 저장이나 카카오톡 보내기를 고른다
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "oseyo-qr.png"; document.body.appendChild(a); a.click(); a.remove();
+      }, "image/png");
+    };
+  }
+  load();
+})();
+</script>
+</body>
+</html>
